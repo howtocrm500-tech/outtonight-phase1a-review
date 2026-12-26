@@ -136,13 +136,20 @@ order by 1;
 
 **(c) The provisioning trigger** — expect 1 row, on `auth.users`:
 ```sql
-select t.tgname, n.nspname as schema_name, c.relname as on_table
+select t.tgname,
+       tn.nspname as table_schema,
+       c.relname as on_table,
+       fn.nspname as function_schema,
+       p.proname as function_name
 from pg_trigger t
 join pg_class c on c.oid = t.tgrelid
-join pg_namespace n on n.oid = c.relnamespace
-where t.tgname = 'on_auth_user_created' and not t.tgisinternal;
+join pg_namespace tn on tn.oid = c.relnamespace
+join pg_proc p on p.oid = t.tgfoid
+join pg_namespace fn on fn.oid = p.pronamespace
+where t.tgname = 'on_auth_user_created'
+  and not t.tgisinternal;
 ```
-Expect exactly 1 row with `schema_name` = `auth` and `on_table` = `users`.
+Expect exactly 1 row: `tgname` = `on_auth_user_created`, `table_schema` = `auth`, `on_table` = `users`, `function_schema` = `public`, `function_name` = `handle_new_user` — the trigger exists, sits on the platform's users table, and calls the right function.
 
 **(d) EXECUTE privileges — the decisive checks.** Expect exactly this matrix over all seven room RPCs: `create_room` → anon `false`, authenticated `true`; each of the other six (`join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`) → anon `true`, authenticated `true`. The six anonymous grants are intentional — those functions verify the room code, participant token, or organizer token inside the function before changing anything:
 ```sql
@@ -157,13 +164,16 @@ order by 1;
 
 **(e) Full grant listing (for the record)** — every grant on the 13 functions, to compare against the frozen SQL:
 ```sql
-select p.proname, (aclexplode(p.proacl)).grantee::regrole::text as grantee,
-       (aclexplode(p.proacl)).privilege_type
-from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+select p.proname,
+       acl.grantee::regrole::text as grantee,
+       acl.privilege_type
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+cross join lateral aclexplode(p.proacl) as acl
 where n.nspname = 'public'
-  and proname in ('set_updated_at','protect_profile_role','current_profile_role','is_admin','is_editor_or_admin',
-                  'create_room','join_room','add_room_option','cast_vote','pick_winner','rotate_room_code','get_room_state','handle_new_user')
-order by 1, 2;
+  and p.proname in ('set_updated_at','protect_profile_role','current_profile_role','is_admin','is_editor_or_admin',
+                    'create_room','join_room','add_room_option','cast_vote','pick_winner','rotate_room_code','get_room_state','handle_new_user')
+order by p.proname, acl.grantee;
 ```
 
 ## Step 5 — STOP for founder confirmation
