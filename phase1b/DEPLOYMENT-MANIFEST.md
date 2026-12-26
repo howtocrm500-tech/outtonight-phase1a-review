@@ -1,5 +1,6 @@
 # OutTonight — Hosted Deployment Manifest (for founder verification)
 ## Status: FILES FROZEN — nothing runs against the hosted database until the founder confirms this manifest
+**Deployment route: Route A — SELECTED by the founder.** The founder personally executes both SQL files in the Supabase SQL Editor. Muse holds no project credentials. The exact founder instructions are in `docs/FOUNDER-DEPLOYMENT-GUIDE.md` (Steps 0–5). Vercel deployment is **not authorized and not required** for this stage.
 
 **Target project (verify in the dashboard before anything runs)**
 - Supabase project ref: `kqppimoybwxbvuzxrdkz` — Canada Central (ca-central-1), founder-created
@@ -12,8 +13,8 @@
 
 | # | File | Lines | SHA-256 | What it does (in words) |
 |---|---|---|---|---|
-| 1 | `supabase/schema.sql` | 586 | `a47d6d2a17fcb509cfd2419653220a54c9b8650b0e3afd610f11f2f7b8e7ab12` | Creates the two extensions it needs, all 18 tables of schema Rev. 2.1 with their constraints and indexes, the row-level-security policies, the updated-at and role-protection triggers, the three hardened RLS helper functions, and their EXECUTE grants |
-| 2 | `supabase/functions.sql` | 243 | `9bfc57b63dce04b14043066f058916639a3b859be4022aa1f3112b0070adb374` | Creates the seven room functions (create, join, add option, vote, pick winner, rotate code, read state) with per-room row locking, the profile-provisioning function plus its trigger on the platform's users table, and their EXECUTE grants |
+| 1 | `supabase/schema.sql` | 586 | `a47d6d2a17fcb509cfd2419653220a54c9b8650b0e3afd610f11f2f7b8e7ab12` | Creates the two extensions it needs, all 18 tables of schema Rev. 2.1 with their constraints and indexes, the row-level-security policies, the updated-at and role-protection triggers, and **five public functions** (`set_updated_at`, `protect_profile_role`, and the three hardened RLS helpers `current_profile_role`, `is_admin`, `is_editor_or_admin`), with their EXECUTE grants |
+| 2 | `supabase/functions.sql` | 243 | `9bfc57b63dce04b14043066f058916639a3b859be4022aa1f3112b0070adb374` | Creates **eight public functions** — the seven room RPCs (create, join, add option, vote, pick winner, rotate code, read state) with per-room row locking, plus the profile-provisioning function `handle_new_user` — together with its trigger on the platform's users table, and their EXECUTE grants |
 
 **Explicitly NOT deployed** (they never touch the hosted project): `supabase/rls-tests.sql`, `supabase/rls-tests-preamble.sql`, `supabase/concurrency-*.sql`, `supabase/concurrency-tests.sh` — local test batteries only. `scripts/staging-verify.sh` performs read-only checks after deployment; it changes nothing.
 
@@ -24,7 +25,7 @@
    - *Verify in the dashboard:* Database → Tables shows **18 tables**; Database → Extensions shows `pg_trgm` enabled.
    - *Stop condition:* any error → stop, note the exact error, do NOT re-run blindly (the table creations are not repeat-safe; a partial run needs diagnosis first).
 2. **Run file #2 (`functions.sql`) once, in full.** Expected: completes without errors.
-   - *Verify in the dashboard:* Database → Functions shows **12 functions** in the public schema (3 helpers from file #1, 7 room functions, the profile-provisioning function, plus the updated-at trigger function); Database → Triggers shows the profile-provisioning trigger attached to the users table in the auth schema.
+   - *Verify in the dashboard:* Database → Functions shows **13 functions** in the public schema — 5 from file #1 (`set_updated_at`, `protect_profile_role`, `current_profile_role`, `is_admin`, `is_editor_or_admin`) and 8 from file #2 (`create_room`, `join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`, `handle_new_user`); Database → Triggers shows the profile-provisioning trigger (`on_auth_user_created`) attached to the users table in the auth schema. (An earlier version of this manifest said 12 — that was a counting error in the manifest, corrected 2026-12-26; the SQL was never wrong and is unchanged.)
    - *Stop condition:* any error → stop and report before proceeding.
 3. **Only after 1–2 verify clean** do the read-only hosted checks begin (anon-surface checks, then the live auth round-trip, then the hosted room loop) — each is a separate step in the completion report's execution plan, and none of them runs as part of this deployment.
 

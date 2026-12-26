@@ -1,7 +1,7 @@
 # OutTonight — Phase 1B Completion Report (for independent review)
 ## Submitted 2026-12-26 · Status: AT THE COMPLETION GATE — NOT COMPLETE
 
-**Gate decision (Product Director, 2026-12-26):** the scripted smoke-test evidence is accepted. The final QA gate is **not** marked complete. It remains open on exactly three undemonstrated items, each blocked on founder accounts that are deliberately not yet created:
+**Gate decision (Product Director, 2026-12-26):** the scripted smoke-test evidence is accepted. The final QA gate is **not** marked complete. It remains open on exactly three undemonstrated items. (Status update 2026-12-26: the founder has since created the Supabase staging project — Canada Central, ref `kqppimoybwxbvuzxrdkz` — and selected Route A; the items remain undemonstrated because the SQL has not yet been executed and no live test has run. The Oregon project in the same account is excluded.) The three items:
 1. Hosted Supabase verification (schema/functions deployed and tested on a real project).
 2. Live authentication round-trip (magic link + session recognized by browser and server).
 3. Google OAuth verification (provider configured and sign-in demonstrated).
@@ -44,7 +44,7 @@ Next.js 16 + TypeScript foundation; full EN/FR routing and catalogues; synthetic
 ## Outstanding, in order
 1. **Independent review of this report** (current step).
 2. Founder decision: GitHub Pro (for branch protection) or accept unprotected `main` for now.
-3. Founder creates Supabase + Vercel staging projects; env vars via secure configuration only. **On hold until step 1 completes.**
+3. ~~Founder creates Supabase + Vercel staging projects~~ — **Superseded 2026-12-26:** the founder created the Supabase project (Canada Central, ref `kqppimoybwxbvuzxrdkz`) and selected **Route A** (founder-run SQL; see the deployment manifest + founder deployment guide). **Vercel is not authorized and not required for this stage.** Env vars, when needed, go via secure configuration only.
 4. Hosted deployment of the hardened SQL + hosted battery (auth/profile, RLS, EN/FR smoke, timezone boundaries) → completion gate decision.
 5. Ticketmaster letter: separate founder decision, still unsubmitted.
 
@@ -62,17 +62,15 @@ Next.js 16 + TypeScript foundation; full EN/FR routing and catalogues; synthetic
 - Watch items: (a) `create extension if not exists pgcrypto / pg_trgm` installs unqualified — pgcrypto is normally pre-installed on Supabase (no-op); if pg_trgm creation or the `gin_trgm_ops` indexes error in the SQL Editor, the fallback is enabling the extension via Dashboard → Database → Extensions, then re-running only the failed statements. (b) The 18 `CREATE TABLE` statements are not idempotent — correct for a fresh project; on any partial failure the run STOPS for diagnosis, never a blind re-run.
 
 **Exact execution plan (each step gated on the previous step's evidence)**
-0. Founder approves this plan and picks the access route (below). Nothing before this changes the database.
+0. Founder approves the finalized deployment manifest. **Access route already selected: Route A** (below). Nothing before execution changes the database.
 1. Deploy `schema.sql` (single run, fresh project). Verify: 18 tables present, RLS enabled on all, helper functions present.
-2. Deploy `functions.sql`. Verify: 12 functions present, `on_auth_user_created` trigger attached to `auth.users`, EXECUTE grants match the design (anon cannot execute `create_room`).
+2. Deploy `functions.sql`. Verify: **13 public functions present in total** (5 from `schema.sql`: `set_updated_at`, `protect_profile_role`, `current_profile_role`, `is_admin`, `is_editor_or_admin`; 8 from `functions.sql`: `create_room`, `join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`, `handle_new_user`), `on_auth_user_created` trigger attached to `auth.users`, EXECUTE grants match the design (anon cannot execute `create_room`).
 3. Hosted anon-surface checks (`scripts/staging-verify.sh` H1–H4) with the URL + anon key supplied only via secure environment configuration.
 4. Live auth round-trip: magic-link sign-in against staging; profile row auto-created with role `user`; browser and server agree on the user; sign-out clears both.
 5. Hosted room loop via RPCs: authenticated create → guest join → vote → organizer decide → rotation; state read back from the database.
 6. Google OAuth: only after the founder configures the provider (`docs/GOOGLE-OAUTH-SETUP.md`); if not configured, it stays BLOCKED and is reported as such.
 7. Evidence pack labelled HOSTED committed to both repositories; this report updated; gate re-submitted for Product Director review.
 
-**Access routes (founder chooses; credentials never transit chat or Git)**
-- **Route A — founder-run SQL (recommended):** the founder pastes the two files into the Supabase SQL Editor and runs them; Muse verifies everything verifiable from the anon surface and the app's behaviour.
-- **Route B — delegated run:** the founder provides a Supabase access token (or DB password) through the Secure Vault flow; Muse runs the deployment via psql/CLI and the token is revoked immediately after.
+**Access route — SELECTED: Route A (founder-run SQL).** The founder pastes the two frozen files into the Supabase SQL Editor and runs them personally, following `docs/FOUNDER-DEPLOYMENT-GUIDE.md`; Muse holds no project credentials and verifies from the founder's reported Step 2/Step 4 results plus the anon surface. (Route B — a delegated run via a Secure Vault token — was considered and NOT selected.)
 
-**Out of scope for this plan:** the old Oregon project (untouched), Vercel deployment (not required for the three checks — they run against a local build pointed at staging), any public/production launch.
+**Out of scope for this plan:** the old Oregon project (untouched and excluded), Vercel deployment (**not authorized and not required** for this stage — the checks run against a local build pointed at staging), any public/production launch.
