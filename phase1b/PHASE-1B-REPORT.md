@@ -120,7 +120,7 @@ After setup: deploy the hardened schema + functions to Supabase staging, connect
 
 **DST transition hours (S4).** Explicit policies in `src/lib/time.ts`: nonexistent spring-forward times (02:00–02:59 on 2026-03-08) **clamp forward** to the first valid instant (03:00 EDT); ambiguous fall-back times (01:00–01:59 on 2026-11-01) select the **first** occurrence (EDT). Detection is by back-conversion. Tests cover the actual transition hours (02:00/02:30/02:59 → 07:00Z; 01:00/01:30/01:59 → 05:00Z/05:30Z/05:59Z; edges 01:59 EST-side and 02:30 EST unambiguous), and the whole suite passes under both `TZ=UTC` and `TZ=America/Toronto`.
 
-**CI (S5).** The workflow file (app job + PostgreSQL 16 job, now including the concurrency step) is prepared locally at `.github/workflows/ci.yml`. Its push requires the GitHub `workflow` token scope, which the development credential does not yet hold; GitHub's device authorization for that scope has been initiated with the founder. **Status is reported honestly below: prepared locally — not yet committed or executed at the time of this report.** The moment the scope is granted, the file will be pushed and the Actions run reported by URL.
+**CI (S5).** The workflow (`.github/workflows/ci.yml`) is **committed and executed**. The founder approved the GitHub `workflow` scope via the standard device authorization. First run failed at `npm ci` (peer-resolution conflict: `@types/node@20` vs vite 8's range — the local installs had used `--legacy-peer-deps`, masking it); fixed by aligning `@types/node` to `^22` and regenerating the lockfile. **Green run: https://github.com/howtocrm500-tech/outtonight-app/actions/runs/51918774313** — app job ✓ (npm ci, unit tests under TZ=UTC and TZ=America/Toronto, ESLint, `tsc --noEmit`, build) and db job ✓ (PostgreSQL 16 service: full battery + concurrency suite) on commit `c9b4413`.
 
 ## Status table (this round)
 
@@ -130,7 +130,7 @@ After setup: deploy the hardened schema + functions to Supabase staging, connect
 | Local PostgreSQL tests | **PASS** — battery S1–S14 + A1 + S13, 34 PASS lines, exit 0 (`docs/evidence/db-runtime-tests-final-2026-12-26.txt`) |
 | Timezone and DST tests | **PASS** — including transition-hour gap/ambiguity policies |
 | Browser/server authentication tests | **PASS (local, mocked)** — createBrowserClient construction, shared cookie-session wiring, callback exchange + EN/FR locale redirects, proxy bypass; **live round-trip BLOCKED** on hosted Supabase |
-| CI workflow and GitHub Actions result | **PREPARED LOCALLY — NOT YET COMMITTED/EXECUTED** (pending founder's GitHub `workflow` scope approval) |
+| CI workflow and GitHub Actions result | **PASS** — committed (`bfb60fb`, fix `c9b4413`); green run https://github.com/howtocrm500-tech/outtonight-app/actions/runs/51918774313 (app ✓ 48s, db ✓ 39s) |
 | Hosted Supabase verification | **BLOCKED** — founder has not created the project |
 | Google OAuth verification | **BLOCKED** — code complete; provider configuration is a founder action |
 

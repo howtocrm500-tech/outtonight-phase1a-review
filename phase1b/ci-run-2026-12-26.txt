@@ -1,0 +1,6 @@
+OutTonight CI — GitHub Actions
+Workflow commit: bfb60fb (fix c9b4413)
+Green run: https://github.com/howtocrm500-tech/outtonight-app/actions/runs/51918774313
+Jobs: app PASS (48s) — npm ci, vitest under TZ=UTC + TZ=America/Toronto, ESLint, tsc --noEmit, next build
+      db PASS (39s) — PostgreSQL 16 service: rls-tests.sql battery (S1-S14+A1+S13) + concurrency-tests.sh (C1-C3)
+First run 51918650901 failed at npm ci (ERESOLVE @types/node vs vite 8); fixed in c9b4413.
