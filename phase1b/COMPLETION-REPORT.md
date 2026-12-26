@@ -1,7 +1,7 @@
 # OutTonight — Phase 1B Completion Report (for independent review)
 ## Submitted 2026-12-26 · Status: AT THE COMPLETION GATE — NOT COMPLETE
 
-**Gate decision (Product Director, 2026-12-26):** the scripted smoke-test evidence is accepted. The final QA gate is **not** marked complete. It remains open on exactly three undemonstrated items. (Status update 2026-12-26: the founder has since created the Supabase staging project — Canada Central, ref `kqppimoybwxbvuzxrdkz` — and selected Route A; the items remain undemonstrated because the SQL has not yet been executed and no live test has run. The Oregon project in the same account is excluded.) The three items:
+**Gate decision (Product Director, 2026-12-26):** the scripted smoke-test evidence is accepted. The final QA gate is **not** marked complete. It remains open on exactly three items, none fully demonstrated. (Item 1 is **partially demonstrated** as of the hosted schema deployment recorded below: the schema half is proven on the hosted project; the functions half remains outstanding.) (Status update 2026-12-26: the founder has since created the Supabase staging project — Canada Central, ref `kqppimoybwxbvuzxrdkz` — and selected Route A; the items remain undemonstrated because the SQL has not yet been executed and no live test has run. The Oregon project in the same account is excluded.) The three items:
 1. Hosted Supabase verification (schema/functions deployed and tested on a real project).
 2. Live authentication round-trip (magic link + session recognized by browser and server).
 3. Google OAuth verification (provider configured and sign-in demonstrated).
@@ -74,3 +74,15 @@ Next.js 16 + TypeScript foundation; full EN/FR routing and catalogues; synthetic
 **Access route — SELECTED: Route A (founder-run SQL).** The founder pastes the two frozen files into the Supabase SQL Editor and runs them personally, following `docs/FOUNDER-DEPLOYMENT-GUIDE.md`; Muse holds no project credentials and verifies from the founder's reported Step 2/Step 4 results plus the anon surface. (Route B — a delegated run via a Secure Vault token — was considered and NOT selected.)
 
 **Out of scope for this plan:** the old Oregon project (untouched and excluded), Vercel deployment (**not authorized and not required** for this stage — the checks run against a local build pointed at staging), any public/production launch.
+
+
+## Hosted schema deployment — DEMONSTRATED (2026-12-26)
+
+Recorded from the execution's actual API outputs (summary: `docs/evidence/hosted-schema-deployment-2026-12-26.md`; raw responses: `docs/evidence/hosted-schema-deployment-raw-2026-12-26.md`):
+
+- **Target:** project ref `kqppimoybwxbvuzxrdkz`, name `outtonight`, region **`ca-central-1` (Management API verified)**, status ACTIVE_HEALTHY, database **PostgreSQL 17.12**. Identity was verified via the Management API before any SQL ran. The Oregon project was not accessed (the execution token was scoped to this single project).
+- **File:** `supabase/schema.sql`, source commit `e159ec5649b352596bed9d09b438377e8d92d32a`, 586 lines, SHA-256 `a47d6d2a17fcb509cfd2419653220a54c9b8650b0e3afd610f11f2f7b8e7ab12`.
+- **Execution:** Route B (Secure Vault, project-scoped token, surrogate exchange — token never visible to the agent), one execution via `POST /v1/projects/{ref}/database/query` at **2026-12-26T17:20:18Z**, HTTP 201. That endpoint is documented by Supabase as **experimental / Beta**; it performed exactly as specified.
+- **Six structural checks — all demonstrated on the hosted project:** 18 expected tables; RLS `true` on 18/18; extensions pgcrypto 1.3 + pg_trgm 1.6; the five schema functions; the six schema triggers on their tables; the ten named indexes.
+- **Cleanup:** the temporary token was deleted by the founder (founder-reported); a subsequent authentication attempt returned **HTTP 401 "Invalid access token"** (observed), proving the stored credential is dead.
+- **Scope boundary:** `supabase/functions.sql` was **not** executed. Schema deployment and its six structural checks are marked **demonstrated**; the hosted Supabase verification item as a whole is **not** complete — the functions deployment and the hosted function/permission checks remain outstanding, as do the live authentication round-trip and Google OAuth verification. **The final QA gate remains NOT COMPLETE on exactly those three items.**

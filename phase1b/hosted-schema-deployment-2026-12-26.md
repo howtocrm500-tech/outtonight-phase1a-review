@@ -9,7 +9,7 @@
 
 **Frozen file executed**
 - `supabase/schema.sql` from commit `e159ec5649b352596bed9d09b438377e8d92d32a`, extracted from the git object store (exact bytes), 586 lines, SHA-256 `a47d6d2a17fcb509cfd2419653220a54c9b8650b0e3afd610f11f2f7b8e7ab12` — matches the deployment manifest.
-- Execution: single `POST /v1/projects/kqppimoybwxbvuzxrdkz/database/query` at **2026-12-26T17:20:18Z**, HTTP 201, executed **exactly once**, unedited. No other SQL was run against the project except the six read-only checks below.
+- Execution: single `POST /v1/projects/kqppimoybwxbvuzxrdkz/database/query` at **2026-12-26T17:20:18Z**, HTTP 201, executed **exactly once**, unedited. No other SQL was run against the project except the six read-only checks below. (Supabase documents this query endpoint as **experimental / Beta** in its Management API reference; it performed exactly as specified here. Raw API responses for every call in this report are preserved verbatim in `hosted-schema-deployment-raw-2026-12-26.md`, which also distinguishes directly observed outputs from founder-reported items.)
 
 **Step 2 verification — actual hosted results (all six checks PASS)**
 - (a) Tables: **18/18** — affiliate_clicks, categories, category_mappings, event_duplicates, event_sources, event_verifications, events, group_sessions, ingestion_runs, invitations, profiles, room_options, room_participants, saved_events, user_preferences, venue_external_ids, venues, votes.
