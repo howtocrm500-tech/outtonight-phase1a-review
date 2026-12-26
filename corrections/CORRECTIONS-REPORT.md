@@ -90,3 +90,16 @@ Applied under the founder's authorization of the Final Phase 1A Patch task. Phas
 | F8 | Validation | ✅ Completed | Revision 2.1 re-validated with a PostgreSQL parser: **88 statements, no errors** (Rev.2 was 84; +3 reviewer FKs, +1 pair index). Validation only — still not deployed anywhere |
 
 **Unchanged confirmations:** no application created, no database deployed, no Supabase/Vercel project, no ingestion run, no paid service, nothing sent to Ticketmaster.
+
+
+---
+
+## 5. Privacy disclosure patch (2026-12-26)
+
+Narrowly scoped documentation patch authorized by the founder. No schema changes; Phase 1B still not approved; the Ticketmaster letter remains an unsubmitted draft.
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| P1 | Q8 (privacy disclosures and visitor information) added to the Ticketmaster clarification letter, after Q7 | ✅ Completed | `compliance/ticketmaster-compliance.md` — Q1–Q8 all present and numbered; letter still marked **DRAFT — NOT SUBMITTED**. Q8 asks what privacy-policy, cookie, tracking and visitor-disclosure requirements apply, and whether an accessible bilingual EN/FR privacy notice linked from the global footer would satisfy them. The letter does not claim OutTonight has a finalized privacy policy or established legal compliance |
+| P2 | Privacy requirement recorded in project documentation | ✅ Completed | Recorded in `security/quality-and-security.md` (new §6b + control-status row, marked **Proposed**), this report, and `roadmap/PHASE-1B-ROADMAP.md` (pre-launch gate): a bilingual privacy notice is a **pre-public-launch requirement**; it must accurately describe collection, purposes, retention, disclosures, third-party services and cookies/tracking; required consent mechanisms must be implemented **before** the relevant tracking/processing begins; Ticketmaster's Q8 response must be reviewed before production use of its data; legal review remains a founder decision, and no document claims legal compliance on the basis of a draft |
+| P3 | Consistency check | ✅ Completed | Q1–Q8 numbering verified; NOT SUBMITTED marking verified; the privacy requirement verified present in all three documents; analytics/advertising/affiliate statements re-checked for contradictions (analytics is described as a Phase 1B choice not yet made, affiliate relationships as not yet existing, and no tracker is described as live) |

@@ -47,6 +47,12 @@ Run the full Phase 1B test plan on staging; fix; re-run. Deliver: test results w
 
 ---
 
+## Pre-launch gates (apply before ANY public launch, whenever it happens)
+
+- **Bilingual privacy notice (EN/FR) — a pre-public-launch requirement:** published and linked from the global footer, accurately describing collection, purposes, retention, disclosures, third-party services (hosting, authentication, analytics, future affiliate/sponsored relationships), and cookies/tracking. Any required consent mechanisms must be implemented **before** the relevant tracking or processing begins.
+- **Ticketmaster's response to Q8** (privacy disclosures — see `compliance/ticketmaster-compliance.md`) reviewed before production use of Ticketmaster data.
+- **Legal review remains a founder decision.** No document, draft, or notice in this project claims legal compliance merely because a draft exists.
+
 ## Explicitly NOT in Phase 1B
 - Affiliate redirect/conversion system and tracking (monetization milestone — and gated on approvals).
 - Curated-event administration UI (its own milestone; the schema and workflow already support it).

@@ -16,6 +16,7 @@
 | Personal data minimization (§7) | ✅ | ❌ | ❌ |
 | Error handling (§8) | ✅ | ❌ | ❌ |
 | Data retention (§9) | ✅ | ❌ | ❌ |
+| Privacy notice & consent mechanisms (§6b) | ✅ | ❌ — pre-launch requirement | ❌ |
 | RLS + policies (schema Rev.2) | ✅ — SQL written and syntax-validated with a PostgreSQL parser (84 statements parsed, 2026-12-26) | ❌ — not deployed to any database | ❌ — policy tests are in the Phase 1B test plan |
 
 A control may only move to "Implemented" when the code/configuration exists in the Phase 1B build, and to "Tested" only with a recorded test result. This table must be updated in the same commit as any status change.
@@ -57,6 +58,10 @@ A control may only move to "Implemented" when the code/configuration exists in t
 - Affiliate parameters/IDs are never stored in event rows and never rendered into page HTML (prevents scraping our IDs and keeps partner switching a config change, not a data migration).
 - Disclosure: on the detail page beside the button, on the decision screen, and on a standalone `/affiliate-disclosure` page — EN + FR.
 - Click-fraud hygiene: obvious bot user-agents and >N clicks/IP/hour are flagged and excluded from reported counts.
+
+## 6b. Privacy notice requirement (added 2026-12-26, Privacy Disclosure Patch)
+
+**Status: PROPOSED — nothing implemented or tested.** A bilingual (English/French) privacy notice is a **pre-public-launch requirement**, not an optional page. It must accurately describe: the categories of information collected (accounts, preferences, guest display names, room participation/votes, operational analytics), purposes of use, retention, disclosures to service providers and partners, third-party services in use (hosting, authentication, analytics, and any future affiliate/sponsored relationships), and the cookies or tracking technologies involved. Any consent mechanism required for a given tracker or processing activity must be implemented **before** that tracking or processing begins — analytics or advertising trackers must not be described as present before they exist, nor omitted once they do. Ticketmaster's response to Q8 (see `compliance/ticketmaster-compliance.md`) must be reviewed before production use of Ticketmaster data. A drafted notice does not by itself establish legal compliance; legal review is a founder decision.
 
 ## 7. Personal data minimization (Quebec Law 25 posture)
 - Guests: display name + a random per-room token. **No email, no phone, no tracking across rooms.**
