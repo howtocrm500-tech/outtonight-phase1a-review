@@ -220,6 +220,8 @@ No paid service has been committed to. Nothing in Phase 1A cost anything.
 
 ## J. RECOMMENDATION FOR PHASE 1B
 
+> **⚠️ SUPERSEDED (2026-12-26) — stale reference corrected before Phase 1B implementation.** The recommendation below was written before the Ticketmaster terms review and the Product Director's QA alignment. It is preserved as the historical Phase 1A record, but it is **no longer the plan**: Phase 1B as authorized by the founder is **fixture-based only** (synthetic demonstration data; no live Ticketmaster calls, key, ingestion, or content), and live provider integration is a separate future milestone gated on written permission + separate founder authorization. The current plan is `roadmap/PHASE-1B-ROADMAP.md`; the current tests are `tests/PHASE-1B-TEST-PLAN.md`. The closing sentence below is also historical: the QA review has since passed and the founder has since authorized the fixture-based Phase 1B.
+
 **Proceed to Phase 1B — "Foundation + one real data pipeline" — scoped as follows:**
 
 1. Project foundation: Next.js + TypeScript, EN/FR routing, Supabase schema from `schema.sql` deployed to the founder's Supabase project, auth (magic link + Google), all on free tiers.
