@@ -58,6 +58,10 @@ Every test records: build/commit, environment, tester (Muse), date, result, and 
 | S6 | Secrets | Built client bundle and the git history are scanned → no provider API key, no service-role key, no `.env` content present |
 | S7 | Input handling | Display names / custom option titles containing markup render as inert text (no script execution); oversized inputs rejected server-side |
 | S8 | Organizer flag | A participant row's `is_organizer` cannot be set or flipped by any client-role request (only the definer-function path) |
+| S9 | Atomic room creation | Force participant creation to fail during `create_room` (e.g. invalid organizer identity) → **no `group_sessions` row persists** (transaction rolled back); a successful call always yields exactly one organizer participant |
+| S10 | Audit-history protection | Attempt to delete a profile that is referenced by `event_verifications.verified_by`, `category_mappings.reviewed_by`, or `event_duplicates.resolved_by` → **rejected (ON DELETE RESTRICT)**; the audit records remain intact |
+| S11 | Participant identity XOR | Insert a room participant with both `user_id` and `guest_token`, and one with neither → **both rejected** by the CHECK constraint; the two valid shapes insert cleanly |
+| S12 | Duplicate-pair order | Insert pair (A,B) then (B,A) into `event_duplicates` → second insert **rejected** by the normalized unique index; (A,A) also rejected |
 
 ## §A — Authentication (REQUIRED)
 

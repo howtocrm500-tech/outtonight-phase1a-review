@@ -18,7 +18,7 @@ Next.js + TypeScript + Tailwind in the private repo; EN/FR routing with next-int
 **Exit criteria:** empty app serves in both locales on a staging URL; CI green.
 
 ## Step 2 — Database with tested RLS
-Deploy `schema/schema.sql` **Revision 2** to the Supabase staging project; implement the security-definer room functions (`create_room`, `join_room`, `cast_vote`, `close_voting`, `pick_winner`, `get_room_state`); seed categories + event_sources.
+Deploy `schema/schema.sql` **Revision 2.1** to the Supabase staging project; implement the security-definer room functions (`create_room`, `join_room`, `cast_vote`, `close_voting`, `pick_winner`, `get_room_state`) — `create_room` must create the room and its organizer participant **atomically, in one transaction** (schema Rev.2.1 requirement; tested by S9); seed categories + event_sources.
 **Exit criteria:** the RLS/security test suite (test plan §S) passes against staging — including role-escalation and cross-room integrity attacks. **No UI work proceeds on a database that fails these.**
 
 ## Step 3 — Authentication

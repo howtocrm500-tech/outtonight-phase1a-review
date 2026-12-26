@@ -70,3 +70,23 @@
 - No message has been sent to Ticketmaster or any provider.
 - No affiliate application, account, contract, or paid service.
 - No Phase 1B implementation. The next step is the founder's decision on (a) submitting the Ticketmaster clarification request and (b) approving Phase 1B.
+
+
+---
+
+## 4. Final Phase 1A patch — schema Revision 2.1 (2026-12-26)
+
+Applied under the founder's authorization of the Final Phase 1A Patch task. Phase 1B remains **not approved** and has not started.
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| F1 | Reviewer foreign keys: `category_mappings.reviewed_by`, `event_verifications.verified_by`, `event_duplicates.resolved_by` → `profiles(id)` | ✅ Completed | Added via ALTER TABLE after `profiles` is created (the three tables are declared before it). **ON DELETE RESTRICT** chosen deliberately: a profile cannot be deleted while audit/review records reference it — history is never silently destroyed; account closure must anonymize/reassign explicitly |
+| F2 | Participant identity exactly-one (XOR) | ✅ Completed | CHECK changed from "at least one" to `num_nonnulls(user_id, guest_token) = 1` — registered XOR guest, never both, never neither. Room-scoped guest uniqueness retained |
+| F3 | Duplicate pairs in either order | ✅ Completed | Normalized unique index on `(least(event_id, duplicate_of), greatest(event_id, duplicate_of))`; self-pair ban retained; distinct performances at different start times unaffected (they are different event rows) |
+| F4 | Free-event price integrity | ✅ Completed | `is_free = true` now forbids a positive value in **either** `price_min` or `price_max` (null and 0 allowed); all other price rules unchanged |
+| F5 | Atomic room creation requirement | ✅ Recorded (not implemented — by design) | Binding requirement written into the schema comments at `group_sessions`, the security document §3, and the Phase 1B test plan (new test **S9**). The `create_room` function itself is Phase 1B code. The one-organizer index continues to enforce at-most-one |
+| F6 | Ticketmaster submission route | ✅ Completed | `compliance/ticketmaster-compliance.md`: route replaced with Ticketmaster's official **Partner with Us** page (https://developer.ticketmaster.com/partners/, verified live 2026-12-26), identified as the recommended route for a commercial partnership/data-use enquiry under the Distribution Partner Program. **The letter remains a draft — nothing has been submitted** |
+| F7 | Test plan additions | ✅ Completed | New tests S9 (atomicity), S10 (audit-history delete protection), S11 (participant XOR), S12 (duplicate-pair order) |
+| F8 | Validation | ✅ Completed | Revision 2.1 re-validated with a PostgreSQL parser: **88 statements, no errors** (Rev.2 was 84; +3 reviewer FKs, +1 pair index). Validation only — still not deployed anywhere |
+
+**Unchanged confirmations:** no application created, no database deployed, no Supabase/Vercel project, no ingestion run, no paid service, nothing sent to Ticketmaster.

@@ -39,6 +39,9 @@ It is a **review repository only**. It does **not** contain the application sour
 4. Note what the wireframes deliberately do **not** show: prices. The real data source returned no prices for Montreal events (0/114 — see `data/ticketmaster-test-results.md`), so the design shows "See prices on partner" instead of inventing numbers. That is the project's no-fabrication rule applied to design.
 
 
+
+> **Final Phase 1A patch (2026-12-26):** `schema/schema.sql` is now **Revision 2.1** — reviewer-identity foreign keys (ON DELETE RESTRICT), exactly-one participant identity, order-insensitive duplicate pairs, both-field free-event price integrity, and the atomic-room-creation requirement recorded for Phase 1B. The Ticketmaster letter's submission route now points to Ticketmaster's official Partner with Us page. See `corrections/CORRECTIONS-REPORT.md` §4 for the itemized patch list. Phase 1B is **not** approved and has not started.
+
 ## Phase 1A corrections round (2026-12-26)
 
 Following the Management Review, mandatory corrections A–D were applied. New/changed files:

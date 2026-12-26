@@ -39,6 +39,8 @@ A control may only move to "Implemented" when the code/configuration exists in t
 - Rooms expire (default 30 days) and can be archived by the organizer at any time; archived rooms are read-only.
 - Residual risk (accepted, disclosed in-product): anyone with the link can join — the UI tells organizers exactly that, in EN and FR.
 
+**Atomic room creation (requirement recorded 2026-12-26, Final Phase 1A Patch §2E):** the Phase 1B `create_room` security-definer function must create the room and its initial organizer participant **in a single transaction** — if participant creation fails, the room must not persist. A room without an organizer is an invalid state: the database enforces *at most one* organizer (partial unique index), and the transaction enforces *at least one*. This is a requirement only; the function is Phase 1B code and is not implemented in Phase 1A.
+
 ## 4. Input validation
 - All form/API input validated server-side with schemas (zod) — client validation is UX only.
 - Curated-event URLs must be https and are stored/displayed as text, never auto-fetched server-side without an allowlist check (SSRF protection for any future link-preview feature).

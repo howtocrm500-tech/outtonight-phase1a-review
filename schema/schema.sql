@@ -1,5 +1,5 @@
 -- ============================================================
--- OutTonight — Proposed PostgreSQL Schema (Supabase) — REVISION 2
+-- OutTonight — Proposed PostgreSQL Schema (Supabase) — REVISION 2.1
 -- Revised 2026-12-26 in response to the Phase 1A Management Review
 -- (ChatGPT, Product Director). Status: PROPOSAL for Phase 1B.
 -- NOT deployed. Do not deploy Revision 1.
@@ -22,6 +22,20 @@
 --  6. Price and provenance validation: CHECK constraints on price
 --     ranges, currency, URL schemes, and image provenance.
 --  7. updated_at is maintained by triggers (Rev.1 relied on callers).
+--
+-- REVISION 2.1 (2026-12-26, Final Phase 1A Patch) fixes:
+--  8. Reviewer identity FKs: category_mappings.reviewed_by,
+--     event_verifications.verified_by and event_duplicates.resolved_by
+--     now actually reference profiles(id), ON DELETE RESTRICT, so
+--     audit/review history can never be silently deleted with a profile.
+--  9. room_participants identity is EXACTLY ONE of user_id / guest_token
+--     (Rev.2 required only "at least one").
+-- 10. event_duplicates: the same pair cannot be inserted twice in
+--     either order (normalized unique index on least/greatest).
+-- 11. is_free integrity: when is_free is true, NEITHER price_min nor
+--     price_max may be positive (Rev.2 constrained only price_min).
+-- 12. Atomic room creation is recorded as a binding requirement for
+--     the Phase 1B create_room function (see group_sessions note).
 --
 -- Standing design rules (unchanged):
 --  * Every event preserves its external source id + provenance.
@@ -190,7 +204,7 @@ create table events (
   check (price_max is null or price_max >= 0),
   check (price_min is null or price_max is null or price_max >= price_min),
   check ((price_min is null and price_max is null) or price_currency is not null),
-  check (is_free is not true or price_min is null or price_min = 0),
+  check (is_free is not true or ((price_min is null or price_min = 0) and (price_max is null or price_max = 0))),  -- Rev.2.1: neither price field may be positive on a free event
   check (ends_at is null or ends_at >= starts_at),
   check (source_url ~ '^https://'),
   check (booking_url is null or booking_url ~ '^https://'),
@@ -222,6 +236,13 @@ create table event_duplicates (
   check (event_id <> duplicate_of),
   check ((resolved_by is null) = (resolved_at is null))
 );
+
+-- Rev.2.1: the same pair cannot be recorded twice in either order —
+-- (A,B) and (B,A) are the same pair. The self-pair ban above stands,
+-- and pairs at different start times are unaffected (they are
+-- different events rows, not the same pair).
+create unique index event_duplicates_pair_normalized
+  on event_duplicates (least(event_id, duplicate_of), greatest(event_id, duplicate_of));
 
 create table ingestion_runs (
   id           serial primary key,
@@ -279,6 +300,24 @@ end $$;
 create trigger profiles_protect_role before update on profiles
   for each row execute function public.protect_profile_role();
 
+-- ---------- Reviewer identity foreign keys (Rev.2.1) ----------
+-- category_mappings, event_duplicates and event_verifications are
+-- declared BEFORE profiles, so their reviewer FKs are added here,
+-- once profiles exists. ON DELETE RESTRICT is deliberate: a profile
+-- cannot be deleted while audit/review records reference it, so
+-- verification and review history is never silently destroyed.
+-- (Account closure must first anonymize or reassign those records —
+-- an explicit, logged administrative act, not a cascade.)
+alter table category_mappings
+  add constraint category_mappings_reviewed_by_fk
+  foreign key (reviewed_by) references profiles(id) on delete restrict;
+alter table event_verifications
+  add constraint event_verifications_verified_by_fk
+  foreign key (verified_by) references profiles(id) on delete restrict;
+alter table event_duplicates
+  add constraint event_duplicates_resolved_by_fk
+  foreign key (resolved_by) references profiles(id) on delete restrict;
+
 create table user_preferences (
   user_id          uuid primary key references profiles(id) on delete cascade,
   category_ids     smallint[] not null default '{}',
@@ -304,6 +343,15 @@ create table saved_events (
 -- vote, option, invitation or winner can never point at an entity
 -- belonging to a different room.
 
+-- ATOMIC ROOM CREATION — binding requirement for Phase 1B (Rev.2.1):
+-- the create_room security-definer function MUST insert the
+-- group_sessions row AND its initial organizer room_participants row
+-- in ONE transaction. If participant creation fails, the room insert
+-- rolls back with it: a room must never exist without its organizer.
+-- The room_one_organizer index below enforces the "at most one"
+-- side; the transaction enforces the "at least one" side. The
+-- function itself is Phase 1B code and is intentionally NOT
+-- implemented in this schema file.
 create table group_sessions (
   id               uuid primary key default gen_random_uuid(),
   code             text unique not null,       -- unguessable (>=12 chars, CSPRNG) — the link IS the capability
@@ -328,7 +376,7 @@ create table room_participants (
   unique (id, session_id),                     -- target for composite FKs
   unique (session_id, user_id),
   unique (session_id, guest_token),
-  check (user_id is not null or guest_token is not null)  -- every participant is an account or a guest token
+  check (num_nonnulls(user_id, guest_token) = 1)  -- Rev.2.1: EXACTLY ONE identity — a registered account XOR a room-scoped guest token, never both, never neither
 );
 -- Exactly one organizer per room, enforced by the database:
 create unique index room_one_organizer

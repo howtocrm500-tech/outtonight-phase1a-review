@@ -25,7 +25,8 @@ Sources: Ticketmaster API Terms of Use (developer.ticketmaster.com, last updated
 
 ## Part 2 — DRAFT clarification request to Ticketmaster (DO NOT SEND without founder approval)
 
-**To:** Ticketmaster Developer / Partner team — via developer.ticketmaster.com support / distributedcommerce@ticketmaster.com (Ticketmaster's published contact for distribution partnerships, from its official FAQ)
+**Submission route (updated 2026-12-26):** Ticketmaster's official **Partner with Us** page — https://developer.ticketmaster.com/partners/ — is the recommended route for a commercial partnership / data-use enquiry of this kind. That page presents the **Distribution Partner Program** ("Monetize your platform by enabling your audience to discover and purchase tickets…") and the Nexus Partner Program; the Distribution Partner Program is the applicable track for OutTonight. (Verified live 2026-12-26.)
+**To:** Ticketmaster — via the Partner with Us route above. (An earlier draft named a support email from the developer FAQ as the route; that has been replaced — the Partner with Us programme route supersedes it for commercial enquiries.)
 **From:** [Founder name, OutTonight — to be completed by the founder]
 **Subject:** Commercial-use clarification — Discovery API, Montreal event discovery + group planning service
 
