@@ -1,5 +1,25 @@
 # OutTonight — Task 6: Quality & Security (Phase 1A)
 
+
+## 0. Control status — proposed vs implemented vs tested (added 2026-12-26, Management Review §2D)
+
+**Nothing in this document is implemented or tested yet.** Phase 1A was design-only; there is no application, database, or deployment. Every control below is **PROPOSED** unless a later phase changes its status with evidence.
+
+| Control area | Proposed (Phase 1A design) | Implemented | Tested |
+|---|---|---|---|
+| API credential management (§1) | ✅ | ❌ — Phase 1B | ❌ — Phase 1B test plan |
+| Authentication & authorization (§2) | ✅ | ❌ | ❌ |
+| Group-room access controls (§3) | ✅ (schema Rev.2 + definer-function model) | ❌ | ❌ |
+| Input validation (§4) | ✅ | ❌ | ❌ |
+| Rate limiting (§5) | ✅ | ❌ | ❌ |
+| Affiliate redirect tracking (§6) | ✅ | ❌ (later milestone — no affiliation approved) | ❌ |
+| Personal data minimization (§7) | ✅ | ❌ | ❌ |
+| Error handling (§8) | ✅ | ❌ | ❌ |
+| Data retention (§9) | ✅ | ❌ | ❌ |
+| RLS + policies (schema Rev.2) | ✅ — SQL written and syntax-validated with a PostgreSQL parser (84 statements parsed, 2026-12-26) | ❌ — not deployed to any database | ❌ — policy tests are in the Phase 1B test plan |
+
+A control may only move to "Implemented" when the code/configuration exists in the Phase 1B build, and to "Tested" only with a recorded test result. This table must be updated in the same commit as any status change.
+
 ## 1. API credential management
 - All provider keys (Ticketmaster, SeatGeek, maps, etc.) live **only** in server-side environment variables (Vercel env / Supabase secrets), never in the repo, never in frontend code, never in reports or chat.
 - Keys are supplied by the founder through secure storage; Muse never sees or prints raw key values in deliverables (Phase 1A evidence files contain no credentials — the Ticketmaster tests ran through Muse's managed connector, whose key is not ours and is not reproduced anywhere).
@@ -9,7 +29,7 @@
 ## 2. Authentication & authorization
 - Supabase Auth: email magic link + Google OAuth. Passwords are never handled by our code.
 - Roles: `user` / `editor` / `admin` on `profiles.role`; role changes are admin-only and logged.
-- Row Level Security enabled on every table; the service-role key (which bypasses RLS) exists only in server functions, never in client bundles — verified in the Milestone-5 bundle inspection.
+- Row Level Security enabled on every table; the service-role key (which bypasses RLS) exists only in server functions, never in client bundles. **Status: this is a design rule, not a verified fact — no bundle exists yet. Verification is a Phase 1B test (see the test plan: scan the built client bundle for the service-role key and provider keys).** (Correction 2026-12-26: an earlier version of this document incorrectly described this future check in the past tense, as if it had already been performed at a "Milestone-5 bundle inspection." No such inspection has happened; the claim is removed.)
 - Anonymous guests exist **only** inside a room scope (see §3). Guests cannot create rooms, save events, or access any account data.
 
 ## 3. Group-room access controls

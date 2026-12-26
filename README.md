@@ -38,6 +38,23 @@ It is a **review repository only**. It does **not** contain the application sour
 3. Use the **EN / FR toggle** at the top — it re-labels the interface in French to demonstrate bilingual parity.
 4. Note what the wireframes deliberately do **not** show: prices. The real data source returned no prices for Montreal events (0/114 — see `data/ticketmaster-test-results.md`), so the design shows "See prices on partner" instead of inventing numbers. That is the project's no-fabrication rule applied to design.
 
+
+## Phase 1A corrections round (2026-12-26)
+
+Following the Management Review, mandatory corrections A–D were applied. New/changed files:
+
+| Path | Contents |
+|---|---|
+| `corrections/CORRECTIONS-REPORT.md` | The correction checklist (every item, completed/pending status, evidence), deliverables list, and confirmations of what has NOT happened |
+| `schema/schema.sql` | **Revision 2** — real RLS enablement + explicit policies, composite group-room integrity keys, organizer-privilege guards, availability default fix, NULL-safe category-mapping uniqueness, price/provenance validation, `updated_at` triggers. Revision 1 must not be deployed |
+| `compliance/ticketmaster-compliance.md` | Ticketmaster terms findings (caching, 24-hour removal, branding, sports team/league creative) + the **draft, unsubmitted** commercial-use clarification request with 7 questions |
+| `roadmap/PHASE-1B-ROADMAP.md` | Revised Phase 1B roadmap — gated steps, free/staging infrastructure only, key-handling rule, explicit out-of-scope list |
+| `tests/PHASE-1B-TEST-PLAN.md` | Phase-specific test plan: J1, J3, core localization and security tests required; ingestion validation; the rest deferred to their milestones |
+| `wireframes/wireframes.html` | Corrected: Saturday Dec 26, budget filter hidden for unpriced results, commission disclosures removed, all nav labels translated, category-overlap explanation, reviewed-mapping representation |
+| `security/quality-and-security.md` | Corrected: proposed/implemented/tested status table (§0); the unsupported "Milestone-5 bundle inspection" claim removed and the removal documented |
+| `report/PHASE-1A-REPORT.md`, `report/costs.md` | Paths corrected to this repository's layout; price-field clarification; costs labelled USD with recurring/optional/FX/tax treatment |
+| `data/sample-api-responses.json` | Regenerated: the absent `priceRanges` key is now omitted exactly as returned (see the field note in the file) |
+
 ## Key findings (from the report)
 
 - Ticketmaster Discovery for Montreal: **114 performances / 70 distinct shows / 15 venues** in 30 days; identity data (titles, dates, venues, geo, images, links) at **100% completeness**; **price data at 0%**.

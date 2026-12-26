@@ -8,14 +8,16 @@
 **Authorization scope respected:** No MVP development started. No applications submitted. No contracts accepted. No charges incurred. No event data invented. All Ticketmaster results below are genuine API responses retrieved 2026-12-26.
 
 **Companion files (evidence & working documents):**
-- `data/` — raw Ticketmaster API responses (JSON), exactly as returned
-- `evidence/analysis-output.txt`, `evidence/analysis-output-2.txt` — the analysis runs that produced the numbers below
-- `evidence/sample-events-trimmed.json` — sample records, credentials removed (no credentials exist in any file)
-- `task2-alternative-providers.md` — full Task 2 research with sources
-- `task3-curated-events-workflow.md` — full Task 3 workflow
-- `schema.sql` — full proposed PostgreSQL schema (Task 4)
-- `wireframes.html` — 9-screen mobile wireframe prototype with EN/FR toggle (Task 5)
-- `task6-quality-security.md` — security/quality document + acceptance tests (Task 6)
+Paths below are the **public review-repository** layout (github.com/howtocrm500-tech/outtonight-phase1a-review). The private workspace keeps the same content under `phase1a/` working names.
+- `data/ticketmaster-test-results.md` — Task 1 results summary
+- `data/analysis-output.txt`, `data/analysis-output-2.txt` — the verbatim analysis runs that produced the numbers below
+- `data/sample-api-responses.json` — sanitized sample records (see the price-field clarification in Section B)
+- `research/alternative-providers.md` — full Task 2 research with sources
+- `research/curated-events-workflow.md` — full Task 3 workflow
+- `schema/schema.sql` — proposed PostgreSQL schema (Task 4; **Revision 2** after the Management Review — Revision 1 must not be deployed)
+- `wireframes/wireframes.html` — 9-screen mobile wireframe prototype with EN/FR toggle (Task 5, corrected)
+- `security/quality-and-security.md` — security/quality document + acceptance tests (Task 6, corrected)
+- Raw Ticketmaster API responses are retained **only** in the private workspace (not published — see the test-results document for why)
 
 ---
 
@@ -62,6 +64,8 @@ Measured across all 114 returned events (full run in `evidence/analysis-output.t
 | Description / info text | 87.7% (100/114) |
 | **Price information (`priceRanges`)** | **0% (0/114)** |
 
+**The price finding is decisive.** *Clarification (2026-12-26, Management Review §2D): in the original API records the `priceRanges` key is **absent entirely** — it is not present with a null value. An earlier version of the published sample JSON rendered the missing field as an explicit `"priceRanges": null` for readability, which could be misread as the API returning a null field. The samples have been corrected: the key is now omitted exactly as returned, with a field note in the file.*
+
 **The price finding is decisive.** Price ranges were absent from *every* search result — and absent again from all 3 event-detail records we pulled as a check (Canadiens vs. Leafs, Rachid Badouri, Avenue 54 Disco Show). This matches independent documentation of the Discovery API (price data is sparse/absent for many markets). **Conclusion: OutTonight cannot display ticket prices from Ticketmaster Discovery for Montreal.** The product must either (a) show "See prices on partner" (the wireframes already do this), (b) obtain prices from a second source (SeatGeek's API does carry prices — resale market), or (c) use per-event seat-inventory lookups, which are not a catalogue feed and don't scale to browsing. Recommendation: (a) for MVP, (b) as a Phase 2 enhancement. **Budget filters in the MVP therefore cannot filter on real prices for Ticketmaster events** — they can only apply where a source actually provides a price (Viator/GetYourGuide/curated). The filter UI must say so honestly or be scoped accordingly. This is a product decision for the Product Director (see Section I/J).
 
 **Coverage quality problems (all measured, none assumed):**
@@ -79,7 +83,7 @@ Measured across all 114 returned events (full run in `evidence/analysis-output.t
 
 ## C. ALTERNATIVE EVENT & AFFILIATE PROVIDER COMPARISON
 
-Full research with sources: `task2-alternative-providers.md`. Summary (nothing below is "confirmed access" — no applications have been filed):
+Full research with sources: `research/alternative-providers.md`. Summary (nothing below is "confirmed access" — no applications have been filed):
 
 | Provider | Montreal fit | API / feed | Affiliate | Commission (officially published only) | Access |
 |---|---|---|---|---|---|
@@ -125,13 +129,13 @@ Sync cadence proposal: Ticketmaster Montreal every 6 hours (≈8–12 requests/d
 
 ## E. DATABASE SCHEMA
 
-Full executable proposal: **`schema.sql`** (15 tables + RLS posture). Highlights against the directive's requirements:
+Full executable proposal: **`schema/schema.sql`** (Revision 2: 18 tables, RLS enabled with explicit policies, composite room-integrity keys, validation checks, updated_at triggers). Highlights against the directive's requirements:
 
 - **All required entities present:** users (`profiles`), events, venues, categories, **event sources** (`event_sources`), group sessions, invitations, votes, saved events, affiliate clicks, user preferences, **administrative verification** (`event_verifications`).
 - **Provenance is structural:** `events.source_id + source_event_id` (unique together), `source_url` NOT NULL, `raw_payload` retained, `content_hash` for change detection.
 - **Price/availability nullable by design:** `price_min/price_max/is_free/availability_status` are all nullable, and `availability_status` defaults to `'unknown'` — the schema makes inventing a price a deliberate act, not an accident.
 - **Dedupe & updates:** exact-key uniqueness + trigram candidate queue + human resolution (`event_duplicates`), venue canonicalization (`venues.canonical_venue_id`, `venue_external_ids`), taxonomy mapping table with reviewer fields.
-- **Group privacy:** rooms have no public-read policy; access is via scoped server functions checking room code + participant token (detailed in Task 6).
+- **Group privacy:** rooms have no public-read policy; access is via scoped server functions checking room code + participant token (detailed in `security/quality-and-security.md`).
 
 ---
 
@@ -146,7 +150,7 @@ Full executable proposal: **`schema.sql`** (15 tables + RLS posture). Highlights
 /go/[eventSlug] (redirect + click logging, not a page)
 ```
 
-**Wireframes:** `wireframes.html` — open it in any browser. Nine mobile screens: (1) Homepage/Discover, (2) Search & filters, (3) Category page, (4) Event details, (5) Group planning room, (6) Voting interface, (7) Final group decision, (8) Profile & saved, (9) Admin event management. Visual direction: premium dark entertainment theme, warm coral/amber accent, bottom-tab navigation. An **EN/FR toggle** at the top re-labels the interface to demonstrate language parity. Sample content uses **real events from Section A**, and — because the source returned no prices — the wireframes show no prices, demonstrating the honesty rule in the design itself. Design constraints honoured: mobile-first, guest discovery/voting without registration, no 3D, no native apps.
+**Wireframes:** `wireframes/wireframes.html` — open it in any browser. Nine mobile screens: (1) Homepage/Discover, (2) Search & filters, (3) Category page, (4) Event details, (5) Group planning room, (6) Voting interface, (7) Final group decision, (8) Profile & saved, (9) Admin event management. Visual direction: premium dark entertainment theme, warm coral/amber accent, bottom-tab navigation. An **EN/FR toggle** at the top re-labels the interface to demonstrate language parity. Sample content uses **real events from Section A**, and — because the source returned no prices — the wireframes show no prices, demonstrating the honesty rule in the design itself. Design constraints honoured: mobile-first, guest discovery/voting without registration, no 3D, no native apps.
 
 ---
 
@@ -158,7 +162,7 @@ Full executable proposal: **`schema.sql`** (15 tables + RLS posture). Highlights
 | Thin real coverage (70 distinct titles, 15 venues, tours/hockey skew) | Confirmed by measurement. Curation is a launch requirement, and marketing must not claim breadth we don't have |
 | Family category empty on primary source | Confirmed (0/30 days). Fill from Viator/curation or drop the category at launch |
 | Affiliate dependence on approvals | Unchanged — Ticketmaster/Impact and Fever feeds are approval-gated with unpublished rates. Only Viator (8%) and GetYourGuide links (8%) are documented self-serve revenue routes |
-| French content gap | Confirmed — feed is en-us only. FR event content = curation/translation workload, budgeted in Task 3 operations |
+| French content gap | Confirmed — feed is en-us only. FR event content = curation/translation workload, budgeted in `research/curated-events-workflow.md` operations |
 | Taxonomy errors mis-categorizing flagship events (Nutcracker = "Miscellaneous") | Confirmed. Mitigated by reviewed `category_mappings`; adds a small ongoing editorial task per sync |
 | Curation workload | ~2–5 editor-hours/week at launch scale (Task 3 estimate) — an operational cost the founder should accept explicitly |
 | Quota/terms | Low — measured volume is ~12 requests per full sync vs. 5,000/day quota. Terms summary reviewed; formal legal read still advised pre-launch |
@@ -168,8 +172,25 @@ Full executable proposal: **`schema.sql`** (15 tables + RLS posture). Highlights
 
 ## H. REVISED INFRASTRUCTURE COST ESTIMATES
 
-| Item | Development (now) | Public launch |
-|---|---|---|
+**All prices in this section are USD**, pre-tax, at the vendors' published US list prices (checked 2026-12). Vercel and Supabase bill in USD; the founder's actual CAD cost will vary with the exchange rate (budget ≈ USD × 1.36–1.40) and **applicable taxes (GST/QST/HST) are extra** where the vendor charges them. Recurring, one-time, and optional items are labelled as such. (Correction 2026-12-26: the original version of this section did not state the currency or tax/FX treatment.)
+
+| Item | Type | Development (now) | Public launch |
+|---|---|---|---|
+| Vercel Pro | Recurring | $0 (Hobby, dev only — non-commercial) | **US$20/mo** |
+| Supabase Pro | Recurring | $0 (Free) | **US$25/mo** |
+| Domain (.ca or .com) | Recurring (annual) | — | ~**US$15–25/year** (availability not yet checked) |
+| Analytics — Plausible (if chosen) | Recurring, **optional** | $0 | ~US$9/mo (alternative GA4: $0, with consent burden) |
+| Email — Resend (when needed) | Recurring, **optional**, usage-based | $0 free tier | US$0–20/mo by volume |
+| Ticketmaster Discovery API | — | $0 | $0 |
+| SeatGeek API | — | $0 | $0 |
+| Viator / GetYourGuide / Fever affiliate | — | $0 | $0 (revenue share, no fees) |
+| PredictHQ | **Deferred — not budgeted** | — | Paid, pricing unpublished, no revenue attached |
+| Google Maps Platform | **Optional**, pay-per-call | $0 | Only if adopted; not required for MVP (venue coordinates came from Ticketmaster at 100% coverage in testing) |
+| **Total** | | **US$0/mo** | **≈ US$54–74/mo recurring + domain (annual)**, pre-tax, before FX |
+
+No paid service has been committed to. Nothing in Phase 0, Phase 1A, or these corrections cost anything.
+
+---|---|---|
 | Vercel | $0 (Hobby, dev only) | $20/mo (Pro — Hobby is non-commercial) |
 | Supabase | $0 (Free) | $25/mo (Pro — free projects pause when idle and have no PITR backups) |
 | Domain (.ca or .com) | — | ~$15–25/**year** (availability not yet checked) |
@@ -207,7 +228,7 @@ No paid service has been committed to. Nothing in Phase 1A cost anything.
 4. Group rooms + voting (the differentiator) — unchanged from the Phase 0 roadmap.
 5. **Explicitly not in Phase 1B:** affiliate redirect/monetization (until at least one affiliation is approved — plain partner links meanwhile), Viator/SeatGeek ingestion (Phase 2, unless the Product Director rules (c) on the price decision above), PWA polish, sponsored placements.
 
-**Acceptance gate for Phase 1B:** the Section-A queries re-run against *our own* pipeline reproduce ≥95% of the events found here, with zero displayed prices, zero events without a source, and the J1–J7 acceptance tests (Task 6) passing.
+**Acceptance gate for Phase 1B:** the Section-A queries re-run against *our own* pipeline reproduce ≥95% of the events found here, with zero displayed prices, zero events without a source, and the J1–J7 acceptance tests (`tests/ACCEPTANCE-TESTS-J1-J7.md`) passing.
 
 **Phase 1A is complete. No further development will begin until ChatGPT's quality review and founder approval of Phase 1B.**
 

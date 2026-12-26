@@ -29,6 +29,9 @@
 | Description / info text | 87.7% (100/114) |
 | **Price information (`priceRanges`)** | **0% (0/114)** — also 0/3 in follow-up event-detail calls |
 
+
+> **Clarification (2026-12-26, Management Review §2D):** "0% price information" means the `priceRanges` **key is absent entirely** from the original records — not present with a null value. The published samples now omit the key exactly as returned.
+
 ## Coverage findings
 
 - **70 distinct show titles, 15 venues** behind the 114 performances. Bell Centre guided tours alone = **28 of 114** results; Centre Bell = 40 of 114.

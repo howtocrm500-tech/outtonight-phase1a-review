@@ -5,6 +5,7 @@
   "samples": [
     {
       "_sanitized_note": "Affiliate tracking wrapper removed from url; all other values exactly as returned by the Ticketmaster Discovery API on 2026-12-26.",
+      "_field_note_priceRanges": "ABSENT in the original record: the API response contains no 'priceRanges' key at all for this event (true for 114/114 Montreal events tested). Earlier sample files rendered this absent field as an explicit null; corrected 2026-12-26 per Management Review D4 - the key is now omitted, exactly as returned.",
       "id": "17G8v0G62l1XIL-",
       "name": "Montreal Canadiens vs. Toronto Maple Leafs",
       "type": "event",
@@ -34,7 +35,6 @@
           "startTBD": false
         }
       },
-      "priceRanges": null,
       "images_sample": [
         {
           "fallback": false,
@@ -96,6 +96,7 @@
     },
     {
       "_sanitized_note": "Affiliate tracking wrapper removed from url; all other values exactly as returned by the Ticketmaster Discovery API on 2026-12-26.",
+      "_field_note_priceRanges": "ABSENT in the original record: the API response contains no 'priceRanges' key at all for this event (true for 114/114 Montreal events tested). Earlier sample files rendered this absent field as an explicit null; corrected 2026-12-26 per Management Review D4 - the key is now omitted, exactly as returned.",
       "id": "Z7r9jZ1A70Fax",
       "name": "The Nutcracker",
       "type": "event",
@@ -124,7 +125,6 @@
           "startTBD": false
         }
       },
-      "priceRanges": null,
       "images_sample": [
         {
           "fallback": false,
@@ -178,6 +178,7 @@
     },
     {
       "_sanitized_note": "Affiliate tracking wrapper removed from url; all other values exactly as returned by the Ticketmaster Discovery API on 2026-12-26.",
+      "_field_note_priceRanges": "ABSENT in the original record: the API response contains no 'priceRanges' key at all for this event (true for 114/114 Montreal events tested). Earlier sample files rendered this absent field as an explicit null; corrected 2026-12-26 per Management Review D4 - the key is now omitted, exactly as returned.",
       "id": "16d7Z_KjpG7mWkv",
       "name": "Visites Guidées Centre Bell - Bell Centre",
       "type": "event",
@@ -207,7 +208,6 @@
           "startTBD": false
         }
       },
-      "priceRanges": null,
       "images_sample": [
         {
           "fallback": false,
@@ -269,6 +269,7 @@
     },
     {
       "_sanitized_note": "Affiliate tracking wrapper removed from url; all other values exactly as returned by the Ticketmaster Discovery API on 2026-12-26.",
+      "_field_note_priceRanges": "ABSENT in the original record: the API response contains no 'priceRanges' key at all for this event (true for 114/114 Montreal events tested). Earlier sample files rendered this absent field as an explicit null; corrected 2026-12-26 per Management Review D4 - the key is now omitted, exactly as returned.",
       "id": "1AsZk4pGkdlfR3o",
       "name": "Simon Gouache - Pour l'instant",
       "type": "event",
@@ -298,7 +299,6 @@
           "startTBD": false
         }
       },
-      "priceRanges": null,
       "images_sample": [
         {
           "fallback": false,
@@ -360,6 +360,7 @@
     },
     {
       "_sanitized_note": "Affiliate tracking wrapper removed from url; all other values exactly as returned by the Ticketmaster Discovery API on 2026-12-26.",
+      "_field_note_priceRanges": "ABSENT in the original record: the API response contains no 'priceRanges' key at all for this event (true for 114/114 Montreal events tested). Earlier sample files rendered this absent field as an explicit null; corrected 2026-12-26 per Management Review D4 - the key is now omitted, exactly as returned.",
       "id": "1AsZkfzGkeXH6zl",
       "name": "Simon Gouache - Pour l'instant",
       "type": "event",
@@ -397,7 +398,6 @@
           "startTBD": false
         }
       },
-      "priceRanges": null,
       "images_sample": [
         {
           "fallback": false,
@@ -459,6 +459,7 @@
     },
     {
       "_sanitized_note": "Affiliate tracking wrapper removed from url; all other values exactly as returned by the Ticketmaster Discovery API on 2026-12-26.",
+      "_field_note_priceRanges": "ABSENT in the original record: the API response contains no 'priceRanges' key at all for this event (true for 114/114 Montreal events tested). Earlier sample files rendered this absent field as an explicit null; corrected 2026-12-26 per Management Review D4 - the key is now omitted, exactly as returned.",
       "id": "16d7Z_arFG7BNj2",
       "name": "Ménopause, la parodie musicale",
       "type": "event",
@@ -493,7 +494,6 @@
           "startTBD": false
         }
       },
-      "priceRanges": null,
       "images_sample": [
         {
           "fallback": false,
@@ -555,6 +555,7 @@
     },
     {
       "_sanitized_note": "Affiliate tracking wrapper removed from url; all other values exactly as returned by the Ticketmaster Discovery API on 2026-12-26.",
+      "_field_note_priceRanges": "ABSENT in the original record: the API response contains no 'priceRanges' key at all for this event (true for 114/114 Montreal events tested). Earlier sample files rendered this absent field as an explicit null; corrected 2026-12-26 per Management Review D4 - the key is now omitted, exactly as returned.",
       "id": "1Ad7Z_aGkR3Fax1",
       "name": "Avenue 54 Disco Show",
       "type": "event",
@@ -584,7 +585,6 @@
           "startTBD": false
         }
       },
-      "priceRanges": null,
       "images_sample": [
         {
           "fallback": false,
