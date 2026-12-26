@@ -8,8 +8,8 @@
 | Control area | Proposed (Phase 1A design) | Implemented | Tested |
 |---|---|---|---|
 | API credential management (§1) | ✅ | ❌ — Phase 1B | ❌ — Phase 1B test plan |
-| Authentication & authorization (§2) | ✅ | ❌ | ❌ |
-| Group-room access controls (§3) | ✅ (schema Rev.2 + definer-function model) | ❌ | ❌ |
+| Authentication & authorization (§2) | ✅ | ⚠️ Partial — Supabase Auth UI/client wired and env-gated; **not live** until the founder connects a staging project | ❌ — cannot be tested without the staging project |
+| Group-room access controls (§3) | ✅ (schema Rev.2.1 + definer-function model) | ✅ — definer functions implemented; staging app implements the same rules | ✅ — DB-level (local PG16 battery) + app-level unit tests (13/13) + live HTTP smoke tests; see `phase1b/PHASE-1B-REPORT.md` |
 | Input validation (§4) | ✅ | ❌ | ❌ |
 | Rate limiting (§5) | ✅ | ❌ | ❌ |
 | Affiliate redirect tracking (§6) | ✅ | ❌ (later milestone — no affiliation approved) | ❌ |
@@ -17,7 +17,7 @@
 | Error handling (§8) | ✅ | ❌ | ❌ |
 | Data retention (§9) | ✅ | ❌ | ❌ |
 | Privacy notice & consent mechanisms (§6b) | ✅ | ❌ — pre-launch requirement | ❌ |
-| RLS + policies (schema Rev.2.1) | ✅ — SQL written and syntax-validated with a PostgreSQL parser (**88 statements parsed, 2026-12-26**) | ❌ — not deployed to any database | ❌ — not runtime-tested; policy tests are in the Phase 1B test plan |
+| RLS + policies (schema Rev.2.1) | ✅ | ✅ — implemented in the private app repo (`supabase/schema.sql` + `supabase/functions.sql`) | ✅ — **runtime-tested on local PostgreSQL 16** (full battery passed, `phase1b/db-runtime-tests-2026-12-26.txt`). NOT yet deployed to Supabase — no staging project exists; Supabase itself remains untested |
 
 A control may only move to "Implemented" when the code/configuration exists in the Phase 1B build, and to "Tested" only with a recorded test result. This table must be updated in the same commit as any status change.
 

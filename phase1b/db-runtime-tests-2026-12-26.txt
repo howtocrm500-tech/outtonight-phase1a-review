@@ -1,0 +1,23 @@
+OutTonight Phase 1B — database runtime tests (local PostgreSQL 16, schema Rev. 2.1 + functions.sql)
+Run: 2026-12-26 — psql -f supabase/rls-tests.sql — exit code 0
+
+psql:supabase/rls-tests.sql:51: NOTICE:  PASS S1
+psql:supabase/rls-tests.sql:58: NOTICE:  PASS S2
+psql:supabase/rls-tests.sql:70: NOTICE:  PASS S3a (blocked: role changes require an admin)
+psql:supabase/rls-tests.sql:82: NOTICE:  PASS S3b (blocked: new row violates row-level security policy for table "profiles")
+psql:supabase/rls-tests.sql:95: NOTICE:  PASS S5 (blocked: new row violates row-level security policy for table "votes")
+PASS room flow: guest vote accepted with valid token
+psql:supabase/rls-tests.sql:132: NOTICE:  PASS: wrong-token vote rejected (unauthorized)
+psql:supabase/rls-tests.sql:143: NOTICE:  PASS: guest winner-pick rejected (organizer_only)
+PASS: organizer picked winner
+psql:supabase/rls-tests.sql:154: NOTICE:  PASS: room state contains no participant tokens
+psql:supabase/rls-tests.sql:198: NOTICE:  PASS S4a: cross-room vote rejected by composite FK
+psql:supabase/rls-tests.sql:198: NOTICE:  PASS S4b: cross-room winner rejected by composite FK
+psql:supabase/rls-tests.sql:198: NOTICE:  PASS S4c: second organizer rejected
+psql:supabase/rls-tests.sql:198: NOTICE:  PASS S11a: both-identity participant rejected (XOR)
+psql:supabase/rls-tests.sql:198: NOTICE:  PASS S11b: no-identity participant rejected (XOR)
+psql:supabase/rls-tests.sql:218: NOTICE:  PASS S12: reversed duplicate pair rejected
+psql:supabase/rls-tests.sql:218: NOTICE:  PASS S12: self-pair rejected
+psql:supabase/rls-tests.sql:229: NOTICE:  PASS: is_free with positive price_max rejected
+psql:supabase/rls-tests.sql:241: NOTICE:  PASS S10: profile delete blocked by reviewer FK (RESTRICT)
+=== ALL DATABASE TESTS PASSED ===

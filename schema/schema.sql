@@ -56,25 +56,10 @@ begin
   return new;
 end $$;
 
--- Role helpers. SECURITY DEFINER so policies can read profiles
--- without recursive RLS evaluation. STABLE + search_path pinned.
-create or replace function public.current_profile_role()
-returns text language sql stable security definer
-set search_path = public as $$
-  select role from public.profiles where id = auth.uid()
-$$;
-
-create or replace function public.is_admin()
-returns boolean language sql stable security definer
-set search_path = public as $$
-  select coalesce(public.current_profile_role() = 'admin', false)
-$$;
-
-create or replace function public.is_editor_or_admin()
-returns boolean language sql stable security definer
-set search_path = public as $$
-  select coalesce(public.current_profile_role() in ('editor','admin'), false)
-$$;
+-- NOTE (Rev.2.1 runtime fix, found by local PostgreSQL testing
+-- 2026-12-26): the role-helper functions are defined AFTER the
+-- profiles table (below), because SQL-language function bodies are
+-- validated at creation time and reference public.profiles.
 
 -- ---------- Reference / provenance ----------
 
@@ -317,6 +302,27 @@ alter table event_verifications
 alter table event_duplicates
   add constraint event_duplicates_resolved_by_fk
   foreign key (resolved_by) references profiles(id) on delete restrict;
+
+-- Role helpers. SECURITY DEFINER so policies can read profiles
+-- without recursive RLS evaluation. STABLE + search_path pinned.
+-- (Defined here, after profiles exists — see the note at the top.)
+create or replace function public.current_profile_role()
+returns text language sql stable security definer
+set search_path = public as $$
+  select role from public.profiles where id = auth.uid()
+$$;
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer
+set search_path = public as $$
+  select coalesce(public.current_profile_role() = 'admin', false)
+$$;
+
+create or replace function public.is_editor_or_admin()
+returns boolean language sql stable security definer
+set search_path = public as $$
+  select coalesce(public.current_profile_role() in ('editor','admin'), false)
+$$;
 
 create table user_preferences (
   user_id          uuid primary key references profiles(id) on delete cascade,
