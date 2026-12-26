@@ -135,3 +135,9 @@ After setup: deploy the hardened schema + functions to Supabase staging, connect
 | Google OAuth verification | **BLOCKED** — code complete; provider configuration is a founder action |
 
 **STOP — Phase 1B completion gate. No Phase 2, provider integration, monetization, or public launch.**
+
+
+## Founder actions — status (2026-12-26)
+
+1. **Protect `main` + require CI checks (app, db): BLOCKED by GitHub plan.** Verified via the API: the private app repository is on a free plan and GitHub returns `403 — Upgrade to GitHub Pro or make this repository public to enable this feature`. Making the repo public is not acceptable (the authorization requires it private), so the remaining route is a founder decision to upgrade to GitHub Pro. When/if that happens, the exact settings to apply are: require a pull request before merging, require status checks `app` and `db`, require branches to be up to date, dismiss stale approvals on new pushes. Until then, `main` is unprotected and direct pushes remain possible — recorded honestly rather than papered over.
+2. **Supabase staging setup: PENDING founder.** Account/project creation stays with the founder. The hosted verification is prepared (`scripts/staging-verify.sh`, env-only credentials) and will run as soon as the project URL + anon key are configured through secure environment settings.
