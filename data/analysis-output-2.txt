@@ -1,0 +1,10 @@
+duplicates with time in key: {} extra: 0
+unique venues (by name): 15
+unique venue IDs: 15
+venue IDs with >1 name variant: {}
+distinct show titles: 70 of 114 performances
+Bell Centre guided tours count: 28
+Canadiens games: 10
+events per day avg: 3.68
+Counter({'weekend(Fri-Sun)': 65, 'weekday': 49})
+any priceRanges key at all: 0

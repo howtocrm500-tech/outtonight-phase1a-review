@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OutTonight — Phase 1A Wireframes</title>
+<style>
+:root{--bg:#0d0d12;--card:#17171f;--card2:#1f1f2a;--txt:#f5f3ee;--mut:#a7a5b5;--acc:#ff5c39;--acc2:#ffb03a;--line:#2a2a38;--ok:#3ecf8e}
+*{box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+body{background:#08080c;color:var(--txt);margin:0;padding:24px}
+h1{font-size:26px;margin:0 0 4px} .sub{color:var(--mut);margin:0 0 6px}
+.note{background:#141019;border:1px solid #33244d;border-radius:10px;padding:10px 14px;color:#cfc3ec;font-size:13px;max-width:900px;margin:12px 0 20px}
+.lang{margin:10px 0 22px}.lang button{background:var(--card2);color:var(--txt);border:1px solid var(--line);padding:8px 18px;border-radius:99px;cursor:pointer;font-size:14px}
+.lang button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:flex;flex-wrap:wrap;gap:26px}
+.phone{width:300px;background:var(--bg);border:1px solid var(--line);border-radius:34px;padding:14px 12px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.phone h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin:2px 4px 10px}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--acc)}
+.h{font-size:19px;font-weight:700;margin:8px 0 2px}.small{color:var(--mut);font-size:12px}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:5px 11px;font-size:12px;margin:3px 2px}
+.pill.on{background:var(--acc);border-color:var(--acc)}
+.search{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--mut);font-size:13px;margin:10px 0}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:10px 0}
+.ev .img{height:86px;background:linear-gradient(120deg,#3a1c5e,#ff5c39 70%,#ffb03a);display:flex;align-items:flex-end;padding:8px;font-size:11px;color:#fff;font-weight:600}
+.ev .img.b{background:linear-gradient(120deg,#0e3a5d,#1f8a70)}.ev .img.c{background:linear-gradient(120deg,#5d0e2e,#c2185b)}
+.ev .b{padding:9px 11px}.ev .t{font-weight:700;font-size:14px}.ev .m{color:var(--mut);font-size:12px;margin-top:2px}
+.btn{display:block;text-align:center;background:var(--acc);color:#fff;border-radius:12px;padding:11px;font-weight:700;font-size:14px;margin:10px 0;text-decoration:none}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn.ok{background:var(--ok);color:#06281a}
+.nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:10px;margin-top:12px;color:var(--mut);font-size:11px;text-align:center}
+.nav .a{color:var(--acc)}
+.vote{display:flex;gap:8px;margin:8px 0}.vote div{flex:1;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 0;font-size:15px}
+.vote div.sel{border-color:var(--acc);background:#2b1712}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:5px 0 9px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:7px 0;font-size:13px}
+.tag{font-size:10px;background:#233;color:#7fe7c4;border-radius:6px;padding:2px 7px}.tag.warn{background:#3a2b12;color:#ffcf7a}.tag.spon{background:#2c2140;color:#c9a7ff}
+.field{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--mut);margin:6px 0}
+.field b{color:var(--txt)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:inline-block;vertical-align:middle;margin-right:8px}
+.disc{font-size:11px;color:var(--mut);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+</style></head><body>
+<h1>OutTonight — Phase 1A Wireframes</h1>
+<p class="sub">Mobile-first wireframes (9 screens) · Visual direction: premium dark entertainment/lifestyle, warm coral-amber accent · Sitemap in the Phase 1A report, Section F</p>
+<div class="lang"><button id="ben" class="on" onclick="setLang('en')">EN</button> <button id="bfr" onclick="setLang('fr')">FR</button> <span class="small" data-i="langnote">— toggle re-labels the interface chrome to demonstrate EN/FR parity</span></div>
+<div class="note"><b>Honesty-by-design, visible in these wireframes:</b> sample events are real Ticketmaster results for Montreal (26 Dec 2026 – 25 Jan 2027). The source returned <b>no prices</b> for any of them, so no price is shown anywhere — the detail screen says "See prices on Ticketmaster" instead. That is the brief's no-fabrication rule applied to design.</div>
+
+<div class="grid">
+
+<!-- 1 DISCOVER -->
+<div class="phone"><h3>1 · <span data-i="s1">Homepage / Discover</span></h3>
+<div class="logo">Out<span>Tonight</span></div>
+<div class="h" data-i="tonight">Tonight in Montreal</div><div class="small" data-i="date">Friday, Dec 26 · 📍 Downtown</div>
+<div class="search">🔍 <span data-i="search">Search shows, comedy, sports…</span></div>
+<div><span class="pill on" data-i="all">All</span><span class="pill">🎵 <span data-i="music">Music</span></span><span class="pill">🎭 <span data-i="comedy">Comedy</span></span><span class="pill">🏒 Sports</span><span class="pill">✨ <span data-i="free">Free</span></span></div>
+<div class="ev"><div class="img">Centre Bell</div><div class="b"><div class="t">Montreal Canadiens vs. Toronto Maple Leafs</div><div class="m">🏒 Sports · Dec 26 · Centre Bell</div></div></div>
+<div class="ev"><div class="img b">Place des Arts</div><div class="b"><div class="t">The Nutcracker</div><div class="m">🩰 <span data-i="theatre">Theatre</span> · Dec 26 · Salle Wilfrid-Pelletier</div></div></div>
+<a class="btn" href="#" data-i="plan">👥 Plan with friends</a>
+<div class="nav"><div class="a">🏠<br><span data-i="discover">Discover</span></div><div>🔍<br><span data-i="search2">Search</span></div><div>❤️<br><span data-i="saved">Saved</span></div><div>👥<br><span data-i="rooms">Rooms</span></div><div>👤<br><span data-i="account">Account</span></div></div></div>
+
+<!-- 2 SEARCH -->
+<div class="phone"><h3>2 · <span data-i="s2">Search & filters</span></h3>
+<div class="search">🔍 rachid badouri ✕</div>
+<div class="small" data-i="filters">Filters</div>
+<div><span class="pill on" data-i="thisweek">This week</span><span class="pill" data-i="weekend">Weekend</span><span class="pill" data-i="pickdate">Pick a date</span></div>
+<div><span class="pill">$ &lt; 40</span><span class="pill on">$ 40–80</span><span class="pill">$ 80+</span><span class="pill">✨ <span data-i="free2">Free</span></span></div>
+<div><span class="pill on">📍 &lt; 5 km</span><span class="pill">&lt; 10 km</span><span class="pill" data-i="city">All Montreal</span></div>
+<div class="ev"><div class="img c">L'Olympia</div><div class="b"><div class="t">Rachid Badouri — The Tale of the Syrian Dragon</div><div class="m">🎭 <span data-i="comedy2">Comedy</span> · L'Olympia</div></div></div>
+<div class="small">1 <span data-i="result">result</span> · <span data-i="noprice">prices shown on the partner site</span></div>
+<div class="nav"><div>🏠<br><span data-i="discover2">Discover</span></div><div class="a">🔍<br><span data-i="search3">Search</span></div><div>❤️<br><span data-i="saved2">Saved</span></div><div>👥<br><span data-i="rooms2">Rooms</span></div><div>👤<br><span data-i="account2">Account</span></div></div></div>
+
+<!-- 3 CATEGORY -->
+<div class="phone"><h3>3 · <span data-i="s3">Category page</span></h3>
+<div class="h">🎭 <span data-i="comedy3">Comedy</span></div><div class="small" data-i="catcount">17 shows in the next 30 days · Montreal</div>
+<div class="ev"><div class="img c">L'Olympia</div><div class="b"><div class="t">Simon Gouache — Pour l'instant</div><div class="m">Jan 23 · 16:00 & 20:00 · L'Olympia</div></div></div>
+<div class="ev"><div class="img">Le Balcon</div><div class="b"><div class="t">Rachid Badouri — The Tale of the Syrian Dragon</div><div class="m"><span data-i="seeevent">See event for date & venue</span></div></div></div>
+<div class="row"><span>🎵 <span data-i="music2">Music</span></span><span class="small">44 →</span></div>
+<div class="row"><span>🏒 Sports</span><span class="small">10 →</span></div>
+<div class="row"><span>🩰 <span data-i="theatre2">Theatre & Dance</span></span><span class="small">24 →</span></div>
+<div class="small" data-i="catnote">Counts are the real Phase 1A Ticketmaster results — category pages double as SEO landing pages (/en/categories/comedy, /fr/categories/humour).</div>
+<div class="nav"><div class="a">🏠<br>Discover</div><div>🔍<br>Search</div><div>❤️<br>Saved</div><div>👥<br>Rooms</div><div>👤<br>Account</div></div></div>
+
+<!-- 4 EVENT DETAIL -->
+<div class="phone"><h3>4 · <span data-i="s4">Event details</span></h3>
+<div class="ev" style="margin-top:0"><div class="img" style="height:120px">Centre Bell</div><div class="b">
+<div class="t" style="font-size:16px">Montreal Canadiens vs. Toronto Maple Leafs</div>
+<div class="m">📅 <span data-i="evdate">Sat, Dec 26 · 7:00 PM</span><br>📍 Centre Bell, 1909 av. des Canadiens-de-Montréal<br>🏒 Sports · Hockey</div></div></div>
+<a class="btn" href="#" data-i="book">🎟 See prices & book on Ticketmaster</a>
+<div class="disc" data-i="disc">Affiliate disclosure: OutTonight may earn a commission from this link, at no extra cost to you. Prices and availability are confirmed on the partner site.</div>
+<a class="btn ghost" href="#" data-i="addroom">➕ Add to a group room</a>
+<a class="btn ghost" href="#" data-i="save">❤️ Save</a>
+<div class="small" data-i="src">Source: Ticketmaster · Verified Dec 26, 2026 · Report an error</div>
+<div class="nav"><div class="a">🏠<br>Discover</div><div>🔍<br>Search</div><div>❤️<br>Saved</div><div>👥<br>Rooms</div><div>👤<br>Account</div></div></div>
+
+<!-- 5 GROUP ROOM -->
+<div class="phone"><h3>5 · <span data-i="s5">Group planning room</span></h3>
+<div class="h" data-i="roomtitle">Saturday night crew 🎉</div>
+<div class="small"><span data-i="createdby">Created by</span> Founder · <span class="tag" data-i="priv">🔒 Private — link only</span></div>
+<div style="margin:10px 0"><span class="avatar"></span><span class="avatar" style="background:linear-gradient(135deg,#1f8a70,#3ecf8e)"></span><span class="avatar" style="background:linear-gradient(135deg,#5d0e2e,#c2185b)"></span><span class="small"> 3 <span data-i="joined">joined</span></span></div>
+<a class="btn" href="#" data-i="invite">🔗 Copy invite link</a>
+<div class="small" data-i="options">Options to vote on</div>
+<div class="row"><span>🏒 Canadiens vs. Leafs</span><span class="tag">⭐ 2</span></div>
+<div class="row"><span>🩰 The Nutcracker</span><span class="tag">⭐ 1</span></div>
+<div class="row"><span>🎭 Simon Gouache</span><span class="tag">⭐ 0</span></div>
+<a class="btn ghost" href="#" data-i="suggest">➕ Suggest an activity</a>
+<div class="small" data-i="roomnote">Guests join and vote with just a first name — no account needed. Only people with the link can see this room.</div>
+<div class="nav"><div>🏠<br>Discover</div><div>🔍<br>Search</div><div>❤️<br>Saved</div><div class="a">👥<br>Rooms</div><div>👤<br>Account</div></div></div>
+
+<!-- 6 VOTING -->
+<div class="phone"><h3>6 · <span data-i="s6">Voting interface</span></h3>
+<div class="h" data-i="yourvote">Your vote</div><div class="small" data-i="votesub">Tap for each option — change anytime while voting is open</div>
+<div class="ev"><div class="b"><div class="t">🏒 Canadiens vs. Leafs</div><div class="m">Dec 26 · Centre Bell</div>
+<div class="vote"><div>👎</div><div>👍</div><div class="sel">⭐ <span data-i="love">Love it</span></div></div></div></div>
+<div class="ev"><div class="b"><div class="t">🩰 The Nutcracker</div><div class="m">Dec 26 · Place des Arts</div>
+<div class="vote"><div>👎</div><div class="sel">👍</div><div>⭐</div></div></div></div>
+<div class="ev"><div class="b"><div class="t">🎭 Simon Gouache</div><div class="m">Jan 23 · L'Olympia</div>
+<div class="vote"><div>👎</div><div>👍</div><div>⭐</div></div></div></div>
+<a class="btn" href="#" data-i="done">Done voting ✓</a>
+<div class="nav"><div>🏠<br>Discover</div><div>🔍<br>Search</div><div>❤️<br>Saved</div><div class="a">👥<br>Rooms</div><div>👤<br>Account</div></div></div>
+
+<!-- 7 DECISION -->
+<div class="phone"><h3>7 · <span data-i="s7">Final group decision</span></h3>
+<div class="h" data-i="results">Results</div>
+<div class="small">🏒 Canadiens vs. Leafs — ⭐⭐ 👍👍</div><div class="bar"><i style="width:92%"></i></div>
+<div class="small">🩰 The Nutcracker — ⭐ 👍</div><div class="bar"><i style="width:55%"></i></div>
+<div class="small">🎭 Simon Gouache — 👍</div><div class="bar"><i style="width:30%"></i></div>
+<div class="ev"><div class="b"><div class="t">🏆 <span data-i="winner">Group pick</span>: Canadiens vs. Leafs</div><div class="m" data-i="winnernote">Picked by the organizer — the app proposes, the organizer decides.</div></div></div>
+<a class="btn ok" href="#" data-i="bookwin">🎟 Book the group pick</a>
+<div class="disc" data-i="disc2">Affiliate disclosure: OutTonight may earn a commission from this link, at no extra cost to you.</div>
+<a class="btn ghost" href="#" data-i="share">📤 Share the plan</a>
+<div class="nav"><div>🏠<br>Discover</div><div>🔍<br>Search</div><div>❤️<br>Saved</div><div class="a">👥<br>Rooms</div><div>👤<br>Account</div></div></div>
+
+<!-- 8 PROFILE / SAVED -->
+<div class="phone"><h3>8 · <span data-i="s8">Profile & saved</span></h3>
+<div><span class="avatar"></span><b>Founder</b> <span class="tag">EN / FR</span></div>
+<div class="h" style="margin-top:14px" data-i="savedtitle">Saved activities</div>
+<div class="row"><span>🩰 The Nutcracker</span><span class="small">Dec 26</span></div>
+<div class="row"><span>🎭 Rachid Badouri</span><span class="small">L'Olympia</span></div>
+<div class="h" data-i="prefs">My preferences</div>
+<div><span class="pill on">🎭 <span data-i="comedy4">Comedy</span></span><span class="pill on">🏒 Sports</span><span class="pill">🎵 <span data-i="music3">Music</span></span><span class="pill on">$ 40–80</span><span class="pill">📍 &lt; 10 km</span></div>
+<div class="row"><span data-i="langrow">Language / Langue</span><span class="small">Français ›</span></div>
+<div class="row"><span data-i="privacy">Privacy & my data</span><span class="small">›</span></div>
+<div class="nav"><div>🏠<br>Discover</div><div>🔍<br>Search</div><div class="a">❤️<br>Saved</div><div>👥<br>Rooms</div><div class="a">👤<br>Account</div></div></div>
+
+<!-- 9 ADMIN -->
+<div class="phone"><h3>9 · <span data-i="s9">Admin — event management</span></h3>
+<div class="h" data-i="admintitle">Event review queue</div>
+<div class="row"><span>🎤 Open-mic night — Comedy Nest</span><span class="tag warn" data-i="pending">⏳ To verify</span></div>
+<div class="field"><b data-i="srcf">Source:</b> venue website · <b data-i="verf">Verified:</b> — · <b data-i="imgf">Image rights:</b> organizer-supplied ✓</div>
+<a class="btn" href="#" data-i="verify">✓ Verify & publish</a>
+<a class="btn ghost" href="#" data-i="edit">✏️ Edit / correct</a>
+<div class="row"><span>⛸ Public skating — Aréna Francis-Bouillon</span><span class="tag" data-i="pub">✓ Published</span></div>
+<div class="row"><span>🎪 Winter market</span><span class="tag warn" data-i="stale">⚠ Re-verify (starts in 48h)</span></div>
+<div class="row"><span>🏷 <span data-i="sponrow">Sponsored placement</span></span><span class="tag spon" data-i="spon">Sponsored</span></div>
+<div class="small" data-i="adminnote">Every curated event needs: source URL, authorized ticket URL, verification date, and image provenance — the form cannot be saved without them (Task 3 workflow).</div>
+<div class="nav"><div class="a">🛠<br>Admin</div><div>📥<br><span data-i="queue">Queue</span></div><div>📊<br>Stats</div><div>👤<br>Account</div></div></div>
+
+</div>
+<script>
+const FR={tonight:"Ce soir à Montréal",date:"Vendredi 26 déc. · 📍 Centre-ville",search:"Rechercher spectacles, humour, sports…",all:"Tout",music:"Musique",comedy:"Humour",free:"Gratuit",theatre:"Théâtre",plan:"👥 Planifier entre amis",discover:"Découvrir",search2:"Recherche",saved:"Favoris",rooms:"Groupes",account:"Compte",filters:"Filtres",thisweek:"Cette semaine",weekend:"Fin de semaine",pickdate:"Choisir une date",free2:"Gratuit",city:"Tout Montréal",comedy2:"Humour",result:"résultat",noprice:"prix affichés sur le site partenaire",comedy3:"Humour",catcount:"17 spectacles dans les 30 prochains jours · Montréal",seeevent:"Voir l'événement pour la date et le lieu",music2:"Musique",theatre2:"Théâtre et danse",catnote:"Les chiffres sont les vrais résultats Ticketmaster de la Phase 1A — les pages catégories servent aussi au référencement (/fr/categories/humour).",evdate:"Sam. 26 déc. · 19 h 00",book:"🎟 Voir les prix et réserver sur Ticketmaster",disc:"Divulgation d'affiliation : OutTonight peut recevoir une commission via ce lien, sans coût supplémentaire pour vous. Prix et disponibilité sont confirmés sur le site partenaire.",addroom:"➕ Ajouter à un groupe",save:"❤️ Enregistrer",src:"Source : Ticketmaster · Vérifié le 26 déc. 2026 · Signaler une erreur",roomtitle:"Sortie du samedi soir 🎉",createdby:"Créé par",priv:"🔒 Privé — lien seulement",joined:"présents",invite:"🔗 Copier le lien d'invitation",options:"Options à voter",suggest:"➕ Suggérer une activité",roomnote:"Les invités votent avec juste un prénom — aucun compte requis. Seules les personnes avec le lien voient ce groupe.",yourvote:"Votre vote",votesub:"Touchez chaque option — modifiable tant que le vote est ouvert",love:"J'adore",done:"Vote terminé ✓",results:"Résultats",winner:"Choix du groupe",winnernote:"Choisi par l'organisateur — l'app propose, l'organisateur décide.",bookwin:"🎟 Réserver le choix du groupe",disc2:"Divulgation d'affiliation : OutTonight peut recevoir une commission via ce lien, sans coût supplémentaire pour vous.",share:"📤 Partager le plan",savedtitle:"Activités enregistrées",prefs:"Mes préférences",comedy4:"Humour",music3:"Musique",langrow:"Langue / Language",privacy:"Confidentialité et mes données",admintitle:"File de vérification",pending:"⏳ À vérifier",srcf:"Source :",verf:"Vérifié :",imgf:"Droits d'image :",verify:"✓ Vérifier et publier",edit:"✏️ Modifier / corriger",pub:"✓ Publié",stale:"⚠ À revérifier (dans 48 h)",sponrow:"Placement commandité",spon:"Commandité",adminnote:"Chaque événement ajouté exige : URL source, lien de billetterie autorisé, date de vérification et provenance de l'image — le formulaire ne peut pas être enregistré sans eux (processus de la Tâche 3).",queue:"File",langnote:"— le bouton change les libellés de l'interface pour démontrer la parité EN/FR",s1:"Accueil / Découvrir",s2:"Recherche et filtres",s3:"Page catégorie",s4:"Détails de l'événement",s5:"Salle de planification de groupe",s6:"Interface de vote",s7:"Décision finale du groupe",s8:"Profil et favoris",s9:"Admin — gestion des événements"};
+function setLang(l){document.querySelectorAll('[data-i]').forEach(el=>{const k=el.getAttribute('data-i');if(l==='fr'&&FR[k])el.textContent=FR[k];});document.getElementById('ben').classList.toggle('on',l==='en');document.getElementById('bfr').classList.toggle('on',l==='fr');if(l==='en')location.reload();}
+</script>
+</body></html>

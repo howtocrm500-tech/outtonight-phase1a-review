@@ -1,0 +1,38 @@
+TOTAL broad Montreal 2026-12-26..2027-01-25: 114
+valid title                             114/114  100.0%
+date (localDate or dateTime)            114/114  100.0%
+specific start time (not TBA)           112/114  98.2%
+venue name                              114/114  100.0%
+venue street address                    114/114  100.0%
+venue city                              114/114  100.0%
+venue geo lat/lng                       114/114  100.0%
+any image                               114/114  100.0%
+image >=640px wide                      114/114  100.0%
+direct ticket URL                       114/114  100.0%
+priceRanges present                       0/114  0.0%
+description/info text                   100/114  87.7%
+classification                          114/114  100.0%
+exact ID duplicates: 0
+fuzzy duplicate groups (same name+date+venue): 3 extra records: 3
+  DUP x 2 ('noël des autres anas hassouna oussama fares', '2026-12-27', "L'Olympia")
+  DUP x 2 ('noël des autres anas hassouna oussama fares', '2026-12-28', "L'Olympia")
+  DUP x 2 ('simon gouache pour l instant', '2027-01-23', "L'Olympia")
+status codes: Counter({'onsale': 112, 'rescheduled': 2})
+primary segment: Counter({'Music': 44, 'Miscellaneous': 36, 'Arts & Theatre': 21, 'Sports': 10, 'Undefined': 3})
+primary genre: [('Undefined', 36), ('Comedy', 11), ('Rock', 11), ('Hockey', 10), ('Theatre', 7), ('Other', 6), ('Dance/Electronic', 5), ('Pop', 5), ('Casino/Gaming', 4), ('Metal', 3), (None, 3), ('Classical', 3)]
+top venues: [('Centre Bell', 40), ("L'Olympia", 14), ('Le Balcon', 13), ('CABARET DU CASINO DE MONTREAL', 9), ('Salle Wilfrid- Pelletier/Place Des Arts', 9), ('Wilfrid-Pelletier', 8), ('MTELUS', 4), ('Casino de Montréal', 4), ('Newspeak', 3), ('Foufounes Electriques', 3)]
+venue cities: Counter({'Montreal': 114})
+earliest: 2026-12-26 latest: 2027-01-25
+events by week: Counter({'2027-01-xx': 81, '2026-12-xx': 33})
+dateTBA: 0 | timeTBA: 2 | dateTBD: 0
+with sales.public: 114
+retrieved_at sample: None
+montreal-music 44
+montreal-sports 10
+montreal-arts-theatre 24
+montreal-comedy 17
+montreal-music in-all: 44 not-in-all: 0
+montreal-sports in-all: 10 not-in-all: 0
+montreal-arts-theatre in-all: 24 not-in-all: 0
+montreal-comedy in-all: 17 not-in-all: 0
+samples written: 3
