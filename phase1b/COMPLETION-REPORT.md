@@ -1,6 +1,8 @@
 # OutTonight — Phase 1B Completion Report (for independent review)
 ## Submitted 2026-12-26 · Status: AT THE COMPLETION GATE — awaiting Product Director review
 
+**Governing QA principle (founder, 2026-12-26).** *A feature is not complete because a report says PASS; it is complete when the implementation and its evidence demonstrate PASS.* Every PASS in the matrix below names the artifact that demonstrates it. Anything that could not be demonstrated is marked BLOCKED, not PASS.
+
 **Scope compliance.** Phase 1B was executed strictly within the founder-authorized fixture-based scope: synthetic demonstration data only; no Ticketmaster API calls, content, images, trademarks, or keys; no other provider integration; no public deployment; no affiliate tracking, sponsored placements, or premium features; no paid services. The Ticketmaster clarification letter remains DRAFT — NOT SUBMITTED.
 
 **Repositories**
@@ -27,6 +29,7 @@ Next.js 16 + TypeScript foundation; full EN/FR routing and catalogues; synthetic
 | Concurrency tests | PASS — C1/C2/C3 with real parallel psql sessions | `phase1b/concurrency-tests-2026-12-26.txt` |
 | Timezone / DST tests | PASS — incl. transition-hour policies | `src/lib/time.test.ts`, CI |
 | Browser/server auth tests | PASS locally (mocked); live round-trip BLOCKED | `src/lib/auth.test.ts`, `src/proxy.test.ts` |
+| HTTP surface (rendering, room loop, rotation, fail-closed mode, callback) | PASS — 18/18 scripted checks against the production build; the script runs in CI on every push | `scripts/smoke-api.sh`, `phase1b/http-smoke-2026-12-26.txt` |
 | CI / GitHub Actions | PASS — app ✓ + db ✓ | https://github.com/howtocrm500-tech/outtonight-app/actions/runs/51918774313 |
 | Hosted Supabase verification | BLOCKED — project not created; **on hold per Product Director instruction (2026-12-26)** | `scripts/staging-verify.sh` prepared |
 | Google OAuth verification | BLOCKED — provider configuration is a founder action | `docs/GOOGLE-OAUTH-SETUP.md` |

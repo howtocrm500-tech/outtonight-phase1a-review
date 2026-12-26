@@ -1,0 +1,24 @@
+OutTonight — HTTP smoke tests (scripts/smoke-api.sh) against the production build
+Run locally 2026-12-26; the same script runs in CI on every push (app job).
+
+=== A) Fail-closed mode (no Supabase env, no demo flag) ===
+PASS A1 create-room is rejected
+PASS A1 create-room returns 503
+PASS A2 room-read returns 503
+PASS A3 data/rooms.json untouched
+=== B) Local demo mode: rendering + room loop + callback ===
+PASS B1 EN demo banner
+PASS B2 FR demo banner
+PASS B3 expired event is not discoverable
+PASS B4 budget filter hidden for unpriced results
+PASS B5 budget filter shown for priced results
+PASS B6 guest star vote tallied (score 2)
+PASS B7 guest decision rejected
+PASS B8 organizer decision recorded
+PASS B9 second decision rejected (terminal)
+PASS B10 organizer rotation returns a new code
+PASS B11 old invite code is dead (404)
+PASS B12 new invite code resolves to the room
+PASS B13 callback redirects to EN account
+PASS B14 callback redirects to FR account
+=== SMOKE RESULT: 18 passed, 0 failed ===
