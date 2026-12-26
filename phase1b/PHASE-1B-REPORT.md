@@ -56,3 +56,49 @@ EN + FR home render with the bilingual demo banner · room API loop (create → 
 3. Decide separately on the Ticketmaster clarification letter (still unsubmitted; not part of this approval).
 
 **Phase 1B stops here, at the completion gate, for Product Director QA and further founder authorization.** No provider integration, monetization, or public launch is authorized or has begun.
+
+
+---
+
+# REMEDIATION ROUND (2026-12-26) — Completion-Gate Corrections
+
+The Product Director accepted Phase 1B as a local implementation milestone but did **not** pass the completion gate. The corrections below were made within the existing Phase 1B scope. All strict limits preserved (synthetic data only; no provider calls/keys/content; no deployment; no monetization).
+
+## What was fixed
+
+**S1 — SECURITY DEFINER hardening (hard deployment gate).** Every definer function (4 in `schema.sql`, 8 in `functions.sql`) now uses `SET search_path = ''` with fully schema-qualified references (`public.*`, `auth.*`); no extension functions are used (pgcrypto's `gen_random_bytes` replaced by core `gen_random_uuid`). EXECUTE was revoked from PUBLIC **and** from the client roles (Supabase default privileges grant them explicitly — revoking PUBLIC alone was insufficient, a flaw the new S13 permission test caught), then granted selectively: `create_room` → authenticated only; guest-capability RPCs → anon + authenticated (+ service_role); RLS helpers → anon/authenticated/service_role (policy evaluation); trigger functions → no client grants. **S13 added and passing**: temporary shadow tables named like the sensitive public tables cannot redirect any definer function, and anon cannot execute `create_room` while retaining guest reads.
+
+**S2 — Room API now uses Supabase when configured.** Server-side client via `@supabase/ssr` (cookie session pattern). All six room operations call the definer RPCs; room creation verifies the Supabase session server-side (`auth.getUser()`) and never trusts identity headers as proof (the RPCs re-verify participant identity: JWT for accounts, token for guests). The JSON store remains **only** under the explicit `OUTTONIGHT_LOCAL_DEMO=1` flag; without it and without Supabase the API **fails closed (503)** — verified by smoke test: no `data/rooms.json` was created or touched. RPC persistence/restart survival is inherent to PostgreSQL and covered by the DB battery; hosted verification is BLOCKED (below).
+
+**S3 — Authentication.** Profile provisioning implemented: hardened `handle_new_user()` trigger on `auth.users` creates the profile with role **always 'user'** (metadata can never set a role — tested with a metadata role-escalation attempt), locale sanitized to en/fr, safe display-name fallback. **A1: PASS locally** (trigger tested against a stub `auth.users`). Google OAuth implemented in the account UI (`signInWithOAuth` + `/auth/callback` code exchange); founder configuration steps documented in `docs/GOOGLE-OAUTH-SETUP.md`. **A2: BLOCKED** — provider not configured by the founder yet.
+
+**S4 — Timezone.** New `src/lib/time.ts`: explicit America/Toronto conversions via Intl (host-TZ independent). Pipeline and search today/weekend filters rebuilt on it. Weekend defined explicitly: the Saturday+Sunday pair of the current Toronto weekend (see `torontoWeekendRange`). Tests assert absolute UTC instants for winter/summer and **both DST transitions**, plus weekend boundary instants (Sat 00:00 and Sun 23:59 Toronto IN; Fri 23:59 and Mon 00:00 OUT). Suite passes identically under `TZ=UTC` and `TZ=America/Toronto`. Event cards/details already formatted with `timeZone: 'America/Toronto'` (verified in code).
+
+**S5 — Room acceptance.** (a) Invite rotation: `rotate_room_code` RPC + local equivalent + organizer-only API action + bilingual UI control; old code stops resolving immediately, room contents preserved — tested at DB level, unit level, and over HTTP. (b) Winner is terminal in **both** implementations: a second `pick_winner` / `closeAndPickWinner` fails with `room_decided` and the original winner stands — tested at DB and unit level.
+
+**S6 — CI.** `.github/workflows/ci.yml`: app job (`npm ci`, unit tests under both TZs, ESLint, `tsc --noEmit`, build) + db job (PostgreSQL 16 service running the full battery). Evidence files live in `docs/evidence/`.
+
+## Test matrix
+
+| Area | Status |
+|---|---|
+| Local implementation | **PASS** — build green; ESLint clean; `tsc --noEmit` clean; HTTP smoke tests (discover EN/FR, room loop, rotation, fail-closed mode) recorded |
+| Local PostgreSQL tests | **PASS** — full battery S1–S13 + A1 + S5A/S5B, exit code 0, 31 PASS lines (`docs/evidence/db-runtime-tests-remediation-2026-12-26.txt`) |
+| Supabase staging | **BLOCKED** — founder has not created the project |
+| Hosted authentication | **BLOCKED** — founder setup required |
+| Google OAuth | **BLOCKED** — code implemented; provider configuration is a founder action (`docs/GOOGLE-OAUTH-SETUP.md`) |
+| Security-definer hardening | **PASS** — search_path='' + qualified refs + selective EXECUTE; S13 shadowing + permission tests pass locally. (Hosted re-test still required after deployment) |
+| Timezone verification | **PASS** — DST + boundary tests green under TZ=UTC and TZ=America/Toronto |
+| J3 invite rotation | **PASS** — DB + unit + HTTP evidence |
+| Winner terminal-state behavior | **PASS** — DB + unit evidence (`room_decided`, winner unchanged) |
+| CI | **PENDING** — workflow committed this round; status reported from the actual GitHub Actions run, not assumed |
+
+## Outstanding founder actions (exact)
+1. Create the free **Supabase** project.
+2. Create the free **Vercel/Hobby** staging project linked to the private repo.
+3. Configure `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` via secure environment settings (Vercel env / local `.env.local`) — never in chat or Git.
+4. Configure **Google OAuth** credentials in the Supabase dashboard when ready (`docs/GOOGLE-OAUTH-SETUP.md`).
+
+After setup: deploy the hardened schema + functions to Supabase staging, connect the app, and run the hosted battery (RLS/security, auth/profile, EN/FR smoke, timezone boundaries) before the completion gate can pass. Local PostgreSQL results are labelled local and are **not** Supabase results.
+
+**STOP — Phase 1B completion gate. No Phase 2, provider integration, monetization, or public launch.**

@@ -50,7 +50,7 @@ create extension if not exists "pg_trgm";    -- fuzzy title matching for dedupe
 -- ---------- Shared helpers ----------
 
 create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at = now();
   return new;
@@ -273,7 +273,7 @@ create trigger profiles_set_updated_at before update on profiles
 -- existing admin or via the service role (server-side only).
 create or replace function public.protect_profile_role()
 returns trigger language plpgsql security definer
-set search_path = public as $$
+set search_path = '' as $$
 begin
   if new.role is distinct from old.role
      and coalesce(public.current_profile_role(), 'user') <> 'admin'
@@ -308,19 +308,19 @@ alter table event_duplicates
 -- (Defined here, after profiles exists — see the note at the top.)
 create or replace function public.current_profile_role()
 returns text language sql stable security definer
-set search_path = public as $$
+set search_path = '' as $$
   select role from public.profiles where id = auth.uid()
 $$;
 
 create or replace function public.is_admin()
 returns boolean language sql stable security definer
-set search_path = public as $$
+set search_path = '' as $$
   select coalesce(public.current_profile_role() = 'admin', false)
 $$;
 
 create or replace function public.is_editor_or_admin()
 returns boolean language sql stable security definer
-set search_path = public as $$
+set search_path = '' as $$
   select coalesce(public.current_profile_role() in ('editor','admin'), false)
 $$;
 
@@ -554,6 +554,28 @@ create policy votes_admin_read        on votes             for select using (pub
 -- Affiliate clicks: no client reads; inserts happen server-side via
 -- the service role (/go route). Admins can read aggregates/raw.
 create policy clicks_admin_read on affiliate_clicks for select using (public.is_admin());
+
+-- ============================================================
+-- FUNCTION PRIVILEGES (Rev. 2.1 hardening, Phase 1B remediation S1)
+-- All SECURITY DEFINER functions in this file use SET search_path = ''
+-- with fully schema-qualified references (no writable schema is
+-- trusted). EXECUTE is revoked from PUBLIC; only the roles that need
+-- each function receive it:
+--  * RLS helpers must be executable by anon + authenticated (policy
+--    evaluation) and service_role.
+--  * Trigger functions need no client EXECUTE grant.
+-- ============================================================
+-- NOTE: Supabase's default privileges grant EXECUTE on new functions to
+-- anon/authenticated/service_role explicitly (not only via PUBLIC), so
+-- the revokes must name those roles too, before the selective grants.
+revoke execute on function public.set_updated_at() from public, anon, authenticated, service_role;
+revoke execute on function public.protect_profile_role() from public, anon, authenticated, service_role;
+revoke execute on function public.current_profile_role() from public, anon, authenticated, service_role;
+revoke execute on function public.is_admin() from public, anon, authenticated, service_role;
+revoke execute on function public.is_editor_or_admin() from public, anon, authenticated, service_role;
+grant execute on function public.current_profile_role() to anon, authenticated, service_role;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
+grant execute on function public.is_editor_or_admin() to anon, authenticated, service_role;
 
 -- ============================================================
 -- END OF REVISION 2. Open items intentionally NOT in this file:
