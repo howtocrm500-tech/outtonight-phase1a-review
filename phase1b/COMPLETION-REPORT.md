@@ -1,5 +1,11 @@
 # OutTonight — Phase 1B Completion Report (for independent review)
-## Submitted 2026-12-26 · Status: AT THE COMPLETION GATE — awaiting Product Director review
+## Submitted 2026-12-26 · Status: AT THE COMPLETION GATE — NOT COMPLETE
+
+**Gate decision (Product Director, 2026-12-26):** the scripted smoke-test evidence is accepted. The final QA gate is **not** marked complete. It remains open on exactly three undemonstrated items, each blocked on founder accounts that are deliberately not yet created:
+1. Hosted Supabase verification (schema/functions deployed and tested on a real project).
+2. Live authentication round-trip (magic link + session recognized by browser and server).
+3. Google OAuth verification (provider configured and sign-in demonstrated).
+No restart of completed work is required or planned. When the founder lifts the account hold, these three will be demonstrated with evidence artifacts and the gate re-submitted.
 
 **Governing QA principle (founder, 2026-12-26).** *A feature is not complete because a report says PASS; it is complete when the implementation and its evidence demonstrate PASS.* Every PASS in the matrix below names the artifact that demonstrates it. Anything that could not be demonstrated is marked BLOCKED, not PASS.
 
