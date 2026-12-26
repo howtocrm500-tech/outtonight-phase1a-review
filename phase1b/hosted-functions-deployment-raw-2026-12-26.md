@@ -145,5 +145,5 @@ Every EXECUTE grant on the 13 functions. Client-role grants exist only where the
 
 ## 8. Credential cleanup
 
-- **[founder-reported]** The founder deletes the temporary project-scoped token (`outtonight-functions-deploy-temp`) in his Supabase dashboard after verification.
-- **[observed]** Post-revocation identity check with the stored credential: appended to this file when performed (expected HTTP 401 "Invalid access token").
+- **[founder-reported]** The founder deleted the temporary project-scoped token (`outtonight-functions-deploy-temp`) in his Supabase dashboard after verification and confirmed the deletion to the agent.
+- **[observed]** Post-revocation identity check with the stored credential, 2026-12-26T18:14:30Z: `GET /v1/projects/kqppimoybwxbvuzxrdkz` → **HTTP 401**, body `{"message":"Invalid access token"}`. The stored credential is dead. The project's normal API keys were not touched.

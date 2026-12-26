@@ -10,7 +10,7 @@ Second hosted SQL deployment for OutTonight Phase 1B, executed under separate fo
 ## Credential
 
 - Fresh temporary project-scoped token (`outtonight-functions-deploy-temp`), issued by the founder through the Secure Vault after the required scope was disclosed (Project-scoped resource access; Project group Admin — required for the identity read; Database group full — required for SQL execution and the read checks; Application services and Infrastructure: No access). The previous token had been revoked and was not reused. The token value was never visible to the agent (surrogate exchange) and appears in no file, log, or repository.
-- Cleanup: founder deletes the token after verification **[founder-reported step, performed in his dashboard]**; the stored credential is then proven dead by a follow-up identity request returning **HTTP 401** **[observed — recorded in the raw evidence file, §8]**.
+- Cleanup: the founder deleted the token after verification **[founder-reported, confirmed by the founder]**; a follow-up identity request with the stored credential at 2026-12-26T18:14:30Z returned **HTTP 401 "Invalid access token"** **[observed — recorded in the raw evidence file, §8]**, proving the stored credential is dead. The project's normal API keys were not touched.
 
 ## File executed
 
