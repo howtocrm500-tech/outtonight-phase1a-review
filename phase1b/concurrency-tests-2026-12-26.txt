@@ -1,0 +1,16 @@
+OutTonight Phase 1B FINAL REMEDIATION — concurrency tests (real parallel psql sessions, local PostgreSQL 16)
+Run: 2026-12-26 — bash supabase/concurrency-tests.sh — exit code 0
+
+--- C1: concurrent winner picks (exactly one may succeed) ---
+psql:supabase/concurrency-race.sql:51: NOTICE:  RESULT winner1 success
+psql:supabase/concurrency-race.sql:51: NOTICE:  RESULT winner2 error:room_decided
+PASS C1: exactly one winner pick succeeded; the other got room_decided
+--- C2: concurrent invite rotations (exactly one code stays valid) ---
+psql:supabase/concurrency-race.sql:51: NOTICE:  RESULT rotate1 success new_code=dcf8d370432e4b128544023dd1acbe2f
+psql:supabase/concurrency-race.sql:51: NOTICE:  RESULT rotate2 error:room_not_found
+PASS C2: exactly one rotated code resolves; the other is dead
+--- C3: vote racing the decision (consistent either way) ---
+psql:supabase/concurrency-race.sql:51: NOTICE:  RESULT vote success
+psql:supabase/concurrency-race.sql:51: NOTICE:  RESULT decide success
+PASS C3: vote landed before the decision and is counted
+=== ALL CONCURRENCY TESTS PASSED ===

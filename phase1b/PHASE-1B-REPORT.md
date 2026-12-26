@@ -102,3 +102,36 @@ The Product Director accepted Phase 1B as a local implementation milestone but d
 After setup: deploy the hardened schema + functions to Supabase staging, connect the app, and run the hosted battery (RLS/security, auth/profile, EN/FR smoke, timezone boundaries) before the completion gate can pass. Local PostgreSQL results are labelled local and are **not** Supabase results.
 
 **STOP — Phase 1B completion gate. No Phase 2, provider integration, monetization, or public launch.**
+
+
+---
+
+# FINAL REMEDIATION ROUND (2026-12-26)
+
+## Corrections made
+
+**Auth clients unified (S1).** The browser client now uses `createBrowserClient` from `@supabase/ssr` (cookie-based session — the same session the server client reads). `src/proxy.ts` now runs next-intl routing **and** Supabase session refresh (`auth.getUser()` with cookie write-back onto the intl response) in one handler. Sign-out uses the browser client, which clears the shared cookies, so the server immediately stops recognizing the session. A unit test proves the browser client is constructed via `createBrowserClient` with the project URL + anon key (mocked); the same-user-after-callback property is additionally covered by the callback tests below. **Live magic-link/OAuth round-trips remain hosted verification (BLOCKED — no Supabase project).**
+
+**OAuth callback routing (S2).** `/auth/*` bypasses next-intl in the proxy (a locale redirect there previously would have sent the callback to a nonexistent `/en/auth/callback`). The callback handler preserves locale: explicit `?locale=` (the account page now appends the current locale to both OAuth and magic-link redirect URLs) → `NEXT_LOCALE` cookie → `en`. Verified by unit tests (EN default, FR param, FR cookie, invalid param ignored) **and** live HTTP smoke tests against the production build: all three callback variants returned `307 → /{en|fr}/account`; `/` still locale-redirects to `/en`.
+
+**Concurrency (S3).** All state-changing room RPCs (`join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`) now take a per-room row lock (`SELECT … FOR UPDATE` on `group_sessions`) and evaluate the terminal-status check under that lock. New evidence:
+- Battery S14: a decided room rejects join / vote / add-option with `room_decided` (sequential form).
+- `supabase/concurrency-tests.sh` — real parallel psql sessions, all passing: **C1** two concurrent winner picks → exactly one succeeds, the other gets `room_decided`; **C2** two concurrent rotations → exactly one resulting code resolves, the other is dead (`room_not_found`); **C3** vote racing the decision → either counted (landed first) or rejected — never a phantom vote. Evidence: `docs/evidence/concurrency-tests-2026-12-26.txt`. Full battery now 34 PASS lines, exit 0.
+
+**DST transition hours (S4).** Explicit policies in `src/lib/time.ts`: nonexistent spring-forward times (02:00–02:59 on 2026-03-08) **clamp forward** to the first valid instant (03:00 EDT); ambiguous fall-back times (01:00–01:59 on 2026-11-01) select the **first** occurrence (EDT). Detection is by back-conversion. Tests cover the actual transition hours (02:00/02:30/02:59 → 07:00Z; 01:00/01:30/01:59 → 05:00Z/05:30Z/05:59Z; edges 01:59 EST-side and 02:30 EST unambiguous), and the whole suite passes under both `TZ=UTC` and `TZ=America/Toronto`.
+
+**CI (S5).** The workflow file (app job + PostgreSQL 16 job, now including the concurrency step) is prepared locally at `.github/workflows/ci.yml`. Its push requires the GitHub `workflow` token scope, which the development credential does not yet hold; GitHub's device authorization for that scope has been initiated with the founder. **Status is reported honestly below: prepared locally — not yet committed or executed at the time of this report.** The moment the scope is granted, the file will be pushed and the Actions run reported by URL.
+
+## Status table (this round)
+
+| Area | Status |
+|---|---|
+| Local unit tests | **PASS** — 35/35 (pipeline, rooms, time/DST, auth clients, callback, proxy routing), under TZ=UTC and TZ=America/Toronto |
+| Local PostgreSQL tests | **PASS** — battery S1–S14 + A1 + S13, 34 PASS lines, exit 0 (`docs/evidence/db-runtime-tests-final-2026-12-26.txt`) |
+| Timezone and DST tests | **PASS** — including transition-hour gap/ambiguity policies |
+| Browser/server authentication tests | **PASS (local, mocked)** — createBrowserClient construction, shared cookie-session wiring, callback exchange + EN/FR locale redirects, proxy bypass; **live round-trip BLOCKED** on hosted Supabase |
+| CI workflow and GitHub Actions result | **PREPARED LOCALLY — NOT YET COMMITTED/EXECUTED** (pending founder's GitHub `workflow` scope approval) |
+| Hosted Supabase verification | **BLOCKED** — founder has not created the project |
+| Google OAuth verification | **BLOCKED** — code complete; provider configuration is a founder action |
+
+**STOP — Phase 1B completion gate. No Phase 2, provider integration, monetization, or public launch.**
