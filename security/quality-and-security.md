@@ -17,7 +17,7 @@
 | Error handling (§8) | ✅ | ❌ | ❌ |
 | Data retention (§9) | ✅ | ❌ | ❌ |
 | Privacy notice & consent mechanisms (§6b) | ✅ | ❌ — pre-launch requirement | ❌ |
-| RLS + policies (schema Rev.2) | ✅ — SQL written and syntax-validated with a PostgreSQL parser (84 statements parsed, 2026-12-26) | ❌ — not deployed to any database | ❌ — policy tests are in the Phase 1B test plan |
+| RLS + policies (schema Rev.2.1) | ✅ — SQL written and syntax-validated with a PostgreSQL parser (**88 statements parsed, 2026-12-26**) | ❌ — not deployed to any database | ❌ — not runtime-tested; policy tests are in the Phase 1B test plan |
 
 A control may only move to "Implemented" when the code/configuration exists in the Phase 1B build, and to "Tested" only with a recorded test result. This table must be updated in the same commit as any status change.
 

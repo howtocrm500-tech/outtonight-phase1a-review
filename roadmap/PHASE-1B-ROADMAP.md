@@ -3,15 +3,37 @@
 
 **Infrastructure rule:** staging/free tiers only (Vercel Hobby for development previews, Supabase Free). No paid services. No production deployment before quality approval. No public launch with Ticketmaster data before the commercial-use clarification is answered or the founder accepts the risk in writing (see `compliance/ticketmaster-compliance.md`).
 
-**Key-handling rule:** the founder's Ticketmaster API key is entered **only** into server-side environment configuration (Vercel/Supabase env or a local untracked `.env.local` during development). It is never requested through ChatGPT, never published to GitHub, never included in any report, and never committed — the Phase 1B repo gets a `.gitignore` + a pre-commit secret scan from day one.
+**Credentials rule (scope aligned 2026-12-26):** Phase 1B requires **no external provider credentials at all**. The fixture-based scope uses no Ticketmaster API key, makes no live provider calls, and displays no provider content. (When a future gated milestone authorizes live integration, the founder's key will live only in server-side environment configuration — never requested through ChatGPT, never published, never in a report, never committed.)
 
 ---
 
+## Phase 1B permitted scope (aligned 2026-12-26, after Product Director QA)
+
+1. Next.js / TypeScript foundation in a **separate private application repository**.
+2. Bilingual EN/FR routing and interface foundation.
+3. Supabase **staging** database using schema **Revision 2.1**.
+4. RLS, security-definer room functions, and runtime security testing.
+5. Authentication and basic account management.
+6. Discovery UI using **clearly labelled, fully synthetic demonstration events**.
+7. Search, filtering, event details, and category navigation using synthetic data.
+8. Group rooms, invitations, participant voting, and winner selection.
+9. Localization, automated tests, and staging QA.
+
+### Explicitly excluded until a separate founder decision
+- Live Ticketmaster API calls.
+- Ticketmaster event-data ingestion or storage.
+- Displaying Ticketmaster event content, photos, or trademarks.
+- Use of a Ticketmaster API key.
+- Public deployment or commercial use of Ticketmaster-derived data.
+
+These remain gated on written clarification or the appropriate permission, **followed by** a separate founder authorization. The sanitized Phase 1A Ticketmaster samples must **not** be used as application fixtures: fixtures are newly created synthetic records with no copied event descriptions, images, or provider content. Synthetic discovery screens must display a clear demonstration-data label in both languages ("Demonstration data — not real events" / "Données de démonstration — événements fictifs").
+
 ## Step 0 — Gates (before any code)
-- [ ] Founder approves Phase 1B explicitly.
-- [ ] Founder decides on the Ticketmaster clarification request: submit as drafted / edit / hold. (Development may proceed on staging either way; **publication** may not.)
-- [ ] Founder creates (free): GitHub **private** app repository, Supabase project, Vercel account, Ticketmaster developer account + API key.
-- **Exit criteria:** accounts exist; key is in server-side env config; nothing is public.
+- [ ] Founder approves Phase 1B explicitly. *(The Product Director's QA acceptance of Phase 1A is not this approval.)*
+- [ ] Founder decides **separately** whether to submit the Ticketmaster clarification letter. The letter decision and the development decision are independent: Phase 1B's fixture-based scope does not depend on the letter, and submitting the letter does not authorize live integration.
+- [ ] Founder creates (free): GitHub **private application repository** (separate from this review repo), Supabase project (staging), Vercel account (staging).
+- [ ] **No Ticketmaster developer account or API key is required** for the initial Phase 1B work; no external provider credentials are required for the fixture-based scope.
+- **Exit criteria:** accounts exist; the app repo is private; nothing is public; no provider credentials exist in the project.
 
 ## Step 1 — Foundation
 Next.js + TypeScript + Tailwind in the private repo; EN/FR routing with next-intl (`/en`, `/fr`); lint/typecheck in CI; preview deploys on Vercel (staging only).
@@ -25,13 +47,16 @@ Deploy `schema/schema.sql` **Revision 2.1** to the Supabase staging project; imp
 Supabase Auth: magic link + Google OAuth; profile auto-creation with `role='user'`; EN/FR auth screens.
 **Exit criteria:** J-auth tests pass (sign-in/out, profile creation, role cannot be self-elevated — verified against the trigger).
 
-## Step 4 — Ticketmaster ingestion (founder's own key)
-Server-side ingestion job for Montreal (the Phase 1A queries), normalization, category-mapping with the human review queue, dedupe per the schema rules, expiry. Runs on staging only.
-**Exit criteria — the first ingestion validation:** a scripted comparison of the **live source response vs. the records imported into our database**: ≥95% of source events present, 0 events in the DB without a source record, 0 prices present where the source had none, 0 cross-source duplicates, every unmapped taxonomy combination queued for review. The comparison report is a Phase 1B deliverable.
+## Step 4 — Synthetic fixture ingestion and normalization
+Build and test the ingestion architecture against **synthetic fixture records only**: newly created demonstration events (invented titles, venues, and descriptions; no copied provider content, descriptions, or images), loaded through the same normalization → category-mapping review → deduplication → expiry pipeline the live connector will one day use. Fixtures are stored with a dedicated `synthetic_demo` source so they can never be mistaken for real listings, and every screen that shows them carries the bilingual demonstration-data label.
+**Exit criteria:** the fixture test suite (test plan §I) passes — completeness/provenance, no fabricated prices, idempotent re-ingestion, unmapped-taxonomy queueing, correct expiry — and a scan of the staging environment confirms **zero live Ticketmaster network requests and zero API-key usage** during Phase 1B.
 
-## Step 5 — Public discovery UI
-Home/Discover, search + filters (**budget filter rendered only when the result set contains verified prices**), category pages (with the overlap explanation), event details (Ticketmaster logo per the Branding Guide on pages displaying Ticketmaster data; plain outbound booking links — **no commission language anywhere**; sports events use venue/generic imagery until Q5 is answered).
-**Exit criteria:** J1 passes on staging.
+## Future milestone — Live provider integration (NOT part of Phase 1B)
+Only after (a) written clarification/permission from Ticketmaster (or the relevant provider) **and** (b) a separate, explicit founder authorization: implement the live connector, run the first live source-vs-database comparison, quota validation, and API-key security tests (moved here from the Phase 1B test plan §I). Until both gates pass, no live calls, no ingestion, no display of provider content or trademarks.
+
+## Step 5 — Staging discovery UI
+Home/Discover, search + filters (**budget filter rendered only when the result set contains verified prices** — synthetic fixtures with prices must be internally consistent and are still labelled demonstration data), category pages (with the overlap explanation), event details. The UI uses **synthetic records only** and makes their demonstration status obvious with the bilingual label on every discovery surface. **No Ticketmaster logos, trademarks, or data** appear anywhere in Phase 1B — branding/attribution requirements apply only when Ticketmaster data use is authorized in the future milestone.
+**Exit criteria:** J1 (fixture version) passes on staging.
 
 ## Step 6 — Group rooms, invitations, voting
 Room creation from selected events, shareable invite links, guest join (display name only), voting (up/down/star), live ranking, organizer decision + winner state.

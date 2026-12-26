@@ -19,13 +19,13 @@
 | A6 | Fix nullable uniqueness constraints in category_mappings | ✅ **Completed** | Table-level UNIQUE replaced with a NULL-safe expression unique index over `coalesce(segment/genre/subgenre,'')`; reviewer/timestamp pairing CHECK added |
 | A7 | Validate price ranges and provenance | ✅ **Completed** | CHECKs: prices ≥ 0, `price_max ≥ price_min`, currency required when any price present, `is_free` ⇒ price null/0, `ends_at ≥ starts_at`, https-only `source_url`/`booking_url`, **no `image_url` without `image_provenance`**, coordinate range + pairing checks, similarity bounds, ingestion count sanity |
 | A8 | Add appropriate timestamp triggers | ✅ **Completed** | `set_updated_at()` trigger function applied to venues, events, profiles, user_preferences, votes |
-| A9 | Do not deploy the current SQL unchanged | ✅ **Completed** | Rev.1 replaced in full by Revision 2, labelled "NOT deployed — do not deploy Revision 1." Rev.2 syntax-validated with a PostgreSQL parser: **84 statements parsed with no errors** (validation only — it has not been run against a database) |
+| A9 | Do not deploy the current SQL unchanged | ✅ **Completed** | Rev.1 replaced in full by Revision 2, labelled "NOT deployed — do not deploy Revision 1." Rev.2 syntax-validated with a PostgreSQL parser: **84 statements parsed with no errors** (validation only — it has not been run against a database) *(status update: Revision 2.1 later raised this to 88 statements — see §4)* |
 
 ### B. Ticketmaster compliance
 
 | # | Required item | Status | Evidence |
 |---|---|---|---|
-| B1 | Prepare a written commercial-usage clarification request | ✅ **Completed — DRAFT, NOT SUBMITTED** | `compliance/ticketmaster-compliance.md`, Part 2: full draft letter with 7 questions (Q1–Q7). Submission requires founder approval |
+| B1 | Prepare a written commercial-usage clarification request | ✅ **Completed — DRAFT, NOT SUBMITTED** | `compliance/ticketmaster-compliance.md`, Part 2: full draft letter with 7 questions (Q1–Q7). Submission requires founder approval *(status update: an eighth question, Q8 on privacy disclosures, was added later — see §5)* |
 | B2 | Identify caching and removal requirements | ✅ **Completed** | Same document, Part 1: caching limited to "reasonable periods" (no fixed duration in the terms — asked as Q3); Event Content must be removable **within 24 hours** of a request; takedown runbook adopted in Part 3 |
 | B3 | Document sports team and league image restrictions | ✅ **Completed** | Part 1: the official FAQ states developers have **no default right** to official team/league creative (NFL/NBA/MLB/NHL); affects our 10 Canadiens events; default-to-venue/generic-imagery rule adopted; confirmation asked as Q5 |
 | B4 | Do not assume API access means commercial or affiliate rights | ✅ **Completed** | Part 1 documents the Terms' revenue restriction verbatim; Part 3 rules keep monetization and production publication subject to written permission |
@@ -61,7 +61,7 @@
 3. **Revised security documentation** — `security/quality-and-security.md` (new §0 control-status table; claim removed).
 4. **Updated wireframes** — `wireframes/wireframes.html` (C1–C6).
 5. **Revised Phase 1B roadmap** — `roadmap/PHASE-1B-ROADMAP.md`.
-6. **Ticketmaster commercial-use questions** — `compliance/ticketmaster-compliance.md` (terms findings + the 7 questions + full draft letter, unsubmitted).
+6. **Ticketmaster commercial-use questions** — `compliance/ticketmaster-compliance.md` (terms findings + the questions — 7 at this round, 8 after the §5 patch + full draft letter, unsubmitted).
 7. **Revised, phase-specific test plan** — `tests/PHASE-1B-TEST-PLAN.md` (J1, J3, core localization and security tests required for Phase 1B; the rest deferred to their milestones, per the review §4).
 
 ## 3. What has NOT happened (confirmations)

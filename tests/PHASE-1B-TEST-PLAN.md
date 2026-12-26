@@ -1,31 +1,35 @@
 # OutTonight — Phase 1B Test Plan (phase-specific)
 ## Prepared 2026-12-26 per Management Review §4 · Environment: staging (free tiers) only
 
-**Required for Phase 1B:** J1, J3, core localization tests (§L), security tests (§S), auth tests (§A), and the ingestion validation (§I).
+**Required for Phase 1B:** J1 (fixture version), J3, core localization tests (§L), security tests (§S), auth tests (§A), and the fixture ingestion validation (§I). All data in Phase 1B tests is synthetic; live-provider tests sit in the future gated milestone.
 **Deferred to their own milestones** (per Review §4): J2 affiliate conversion, J4 advanced profile functionality, J5 curated-event administration, J7 items that depend on those systems. J6 is split: its **core** (locale routing, chrome parity, date formats) is required here; legal-page equivalence is checked when the legal pages are finalized pre-launch.
 
 Every test records: build/commit, environment, tester (Muse), date, result, and evidence (screenshot, query output, or log). A test is "passed" only with its evidence attached to the Phase 1B report.
 
 ---
 
-## §I — Ingestion validation (new, Phase 1B-specific)
+## §I — Fixture ingestion validation (Phase 1B — synthetic data only; aligned 2026-12-26)
+
+Phase 1B validates the ingestion **architecture** against synthetic fixture records. There are no live Ticketmaster calls, no API key, and no provider content anywhere in this section. The fixtures are newly created demonstration records (invented titles/venues/descriptions), stored under a dedicated `synthetic_demo` source. **All tests in this plan are NOT RUN — no application exists yet.**
 
 | ID | Test | Pass condition |
 |---|---|---|
-| I1 | Live source vs database comparison: run the Phase 1A Montreal queries against the live Discovery API and against our imported tables, same window | ≥95% of live source events are present in the DB; **0** DB events lack a source record; discrepancies listed and explained (e.g. source deletions) |
-| I2 | Price integrity: compare price fields source → DB for every imported event | 0 prices in the DB where the source record had no `priceRanges`; 0 prices altered in transit |
-| I3 | Dedupe: re-run ingestion twice | Second run creates 0 new event rows (idempotent); 16:00/20:00 same-day performances remain two rows |
-| I4 | Taxonomy queue: count events whose (segment, genre, subgenre) has no reviewed mapping | All such events are in the review queue; none is silently assigned a guessed category |
-| I5 | Expiry: pick an event whose end time passes during the test window | It leaves discovery at expiry but remains visible, labelled "ended", in a saved list/room containing it |
-| I6 | Quota discipline: inspect ingestion run logs | Requests/run and /day within the coded budget (≤1 req/sec; daily total far below 5,000); the API key appears in **no** log line |
+| I1 | Fixture-to-database completeness and provenance: load the fixture set through the ingestion pipeline | 100% of fixture records present in the DB; every record carries its `synthetic_demo` source + provenance; 0 records exist without a fixture source |
+| I2 | No fabricated prices: fixtures with no price information are ingested | 0 prices appear in the DB or UI for those records; fixtures that *do* carry prices keep them exactly (no alteration in transit) |
+| I3 | Idempotent repeated ingestion: run the fixture load twice | Second run creates 0 new event rows; two synthetic performances of the same fixture show at different start times remain two separate rows |
+| I4 | Taxonomy queue: fixtures include combinations with no reviewed mapping | All such records land in the review queue; none is silently assigned a guessed category |
+| I5 | Expiry: a fixture event's end time passes during the test window | It leaves discovery at expiry but remains visible, labelled "ended", in a saved list/room containing it |
+| I6 | No live provider contact: inspect staging network egress + code during the whole Phase 1B test run | **0 requests to Ticketmaster (or any live provider) endpoints; no API key exists in any environment, config, log, or bundle** |
 
-## §J1 — Solo discovery (REQUIRED)
+**Moved to the future gated provider-integration milestone** (not Phase 1B): live Ticketmaster source-vs-database comparison (former I1), live quota validation (former I6), and API-key security testing. Those tests activate only after written clarification/permission **and** a separate founder authorization.
 
-1. Fresh browser, no account → home shows only `status='published'` events, all traceable to a source record (spot-check 10 against `source_url`).
+## §J1 — Solo discovery, fixture version (REQUIRED)
+
+1. Fresh browser, no account → home shows only `status='published'` events, all traceable to a **synthetic fixture** record (spot-check 10 against their fixture provenance); every discovery surface shows the bilingual demonstration-data label ("Demonstration data — not real events" / "Données de démonstration — événements fictifs").
 2. Filters (category + date) → result count equals the equivalent database query count.
-3. Event with no source price → no price figure anywhere on its page; button reads "See prices on Ticketmaster" (or the relevant partner); **no commission/affiliate language anywhere on the page**.
+3. Fixture event with no price → no price figure anywhere on its page; **no commission/affiliate language anywhere on the page**, and no live outbound booking link presented as real (demonstration records are labelled as such).
 4. Budget filter → **absent** from any result set without verified prices; present and functional on a result set that has them (test data may be a curated fixture, clearly labelled as test data in staging only).
-5. Ticketmaster logo present on pages displaying Ticketmaster-sourced data (Branding Guide check); sports event pages show no team/league creative (venue/generic imagery only).
+5. **Ticketmaster branding tests are DEFERRED** to the gated provider-integration milestone: synthetic fixture pages must display **no Ticketmaster logos or trademarks** and imply no Ticketmaster data relationship. (Branding Guide display, and the sports team/league-creative restriction, become testable only when Ticketmaster data use is authorized.)
 
 ## §J3 — Group decision (REQUIRED)
 
