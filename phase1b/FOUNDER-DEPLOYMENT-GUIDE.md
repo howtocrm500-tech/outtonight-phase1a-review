@@ -15,6 +15,24 @@
 
 If a file's content ever differs from these hashes, STOP — it is not the tested file.
 
+## Verify the files before you paste them (Windows PowerShell)
+Do this once, before Step 1. It proves the file on your machine is byte-identical to the tested file.
+
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/howtocrm500-tech/outtonight-app/e159ec5649b352596bed9d09b438377e8d92d32a/supabase/schema.sql" -OutFile "$env:USERPROFILE\Downloads\schema.sql"
+Get-FileHash "$env:USERPROFILE\Downloads\schema.sql" -Algorithm SHA256
+
+Invoke-WebRequest "https://raw.githubusercontent.com/howtocrm500-tech/outtonight-app/e159ec5649b352596bed9d09b438377e8d92d32a/supabase/functions.sql" -OutFile "$env:USERPROFILE\Downloads\functions.sql"
+Get-FileHash "$env:USERPROFILE\Downloads\functions.sql" -Algorithm SHA256
+```
+
+Expected `Hash` values (Get-FileHash prints uppercase; the comparison is case-insensitive):
+- `schema.sql` → `A47D6D2A17FCB509CFD2419653220A54C9B8650B0E3AFD610F11F2F7B8E7AB12`
+- `functions.sql` → `9BFC57B63DCE04B14043066F058916639A3B859BE4022AA1F3112B0070ADB374`
+
+**If either hash differs, STOP** — do not paste that file anywhere; report the mismatch.
+*Private-repo note:* the repository is private, so the download commands above may return a 404 instead of the file. If that happens, open the pinned link in Step 1 / Step 3 in your signed-in browser, choose **Raw**, save the file, and run the same `Get-FileHash` command on the saved file. Either way, paste the SQL Editor content from the **verified** file (open it, select all, copy).
+
 ---
 
 ## Step 0 — Verify target identity
@@ -61,17 +79,28 @@ order by 1;
 
 **(e) Triggers** — expect 6 rows with these names:
 ```sql
-select tgname, tgrelid::regclass::text as on_table from pg_trigger
-where not tgisinternal and tgrelid::regclass::text in ('venues','events','profiles','user_preferences','votes')
+select t.tgname, c.relname as on_table
+from pg_trigger t
+join pg_class c on c.oid = t.tgrelid
+join pg_namespace n on n.oid = c.relnamespace
+where not t.tgisinternal
+  and n.nspname = 'public'
+  and c.relname in ('venues','events','profiles','user_preferences','votes')
 order by 1;
 ```
 `events_set_updated_at, profiles_protect_role, profiles_set_updated_at, user_preferences_set_updated_at, venues_set_updated_at, votes_set_updated_at`
 
-**(f) Indexes** — expect these 10 names (additional indexes backing primary keys and unique constraints also exist and are fine):
+**(f) Indexes** — expect **exactly 10 rows**, the explicitly created indexes:
+```sql
+select indexname from pg_indexes
+where schemaname = 'public'
+  and indexname in ('affiliate_clicks_event_time','category_mappings_unique_nullsafe','event_duplicates_pair_normalized','event_verifications_event','events_category_starts','events_starts_at','events_title_trgm','events_venue','room_one_organizer','venues_name_trgm')
+order by 1;
+```
+*Optional, for the record* — every public index (this returns more than 10: indexes backing primary keys and unique constraints also exist, which is expected and fine):
 ```sql
 select indexname from pg_indexes where schemaname = 'public' order by 1;
 ```
-`affiliate_clicks_event_time, category_mappings_unique_nullsafe, event_duplicates_pair_normalized, event_verifications_event, events_category_starts, events_starts_at, events_title_trgm, events_venue, room_one_organizer, venues_name_trgm`
 
 **Then STOP and report the Step 2 results. Proceed to Step 3 only after this verification is confirmed.**
 
@@ -81,7 +110,7 @@ select indexname from pg_indexes where schemaname = 'public' order by 1;
 → **Raw** → select all → copy.
 
 1. New SQL Editor query, paste the complete file, **Run once, in full**.
-2. **Expected results:** no errors; **8 more public functions** (`create_room`, `join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`, `handle_new_user`); trigger **`on_auth_user_created`** attached to `auth.users`, so a new sign-up automatically gets a profile with role **`user`**; EXECUTE permissions exactly as frozen — in particular, **anonymous users cannot execute `create_room`**, while the guest-capability RPCs (`join_room`, `add_room_option`, `cast_vote`, `get_room_state`) remain executable by anonymous guests by design.
+2. **Expected results:** no errors; **8 more public functions** (`create_room`, `join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`, `handle_new_user`); trigger **`on_auth_user_created`** attached to `auth.users`, so a new sign-up automatically gets a profile with role **`user`**; EXECUTE permissions exactly as frozen — in particular, **anonymous users cannot execute `create_room`** (granted to `authenticated` and `service_role` only), while the other **six** room RPCs (`join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`) are executable by anonymous guests **by design**: each one enforces its room-code, participant-token, or organizer-token check internally, so the grant is a doorway, not a bypass.
 3. **Any error = STOP and diagnose.** Never blindly re-run.
 
 ## Step 4 — Verify all 13 functions and their permissions (read-only)
@@ -107,18 +136,22 @@ order by 1;
 
 **(c) The provisioning trigger** — expect 1 row, on `auth.users`:
 ```sql
-select tgname, tgrelid::regclass::text as on_table from pg_trigger
-where tgname = 'on_auth_user_created' and not tgisinternal;
+select t.tgname, n.nspname as schema_name, c.relname as on_table
+from pg_trigger t
+join pg_class c on c.oid = t.tgrelid
+join pg_namespace n on n.oid = c.relnamespace
+where t.tgname = 'on_auth_user_created' and not t.tgisinternal;
 ```
+Expect exactly 1 row with `schema_name` = `auth` and `on_table` = `users`.
 
-**(d) EXECUTE privileges — the decisive checks.** Expect exactly: `create_room` → anon `false`, authenticated `true`; the four guest RPCs → anon `true`:
+**(d) EXECUTE privileges — the decisive checks.** Expect exactly this matrix over all seven room RPCs: `create_room` → anon `false`, authenticated `true`; each of the other six (`join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`) → anon `true`, authenticated `true`. The six anonymous grants are intentional — those functions verify the room code, participant token, or organizer token inside the function before changing anything:
 ```sql
 select proname,
        has_function_privilege('anon', p.oid, 'EXECUTE')          as anon_can_execute,
        has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated_can_execute
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
-  and proname in ('create_room','join_room','add_room_option','cast_vote','get_room_state')
+  and proname in ('create_room','join_room','add_room_option','cast_vote','pick_winner','rotate_room_code','get_room_state')
 order by 1;
 ```
 
@@ -141,6 +174,6 @@ After both files are executed and verified, **stop**. Do not begin authenticatio
 - [ ] Step 1: `schema.sql` ran with no errors (or the exact error, if any)
 - [ ] Step 2: (a) 18 tables · (b) RLS true ×18 · (c) 2 extensions · (d) 5 functions · (e) 6 triggers · (f) 10 named indexes
 - [ ] Step 3: `functions.sql` ran with no errors (or the exact error, if any)
-- [ ] Step 4: (a) 13 functions · (b) 12 definer + `search_path=""` on all 13 · (c) trigger on `auth.users` · (d) anon cannot execute `create_room`; guest RPCs anon-executable · (e) grant listing captured
+- [ ] Step 4: (a) 13 functions · (b) 12 definer + `search_path=""` on all 13 · (c) trigger on `auth.users` · (d) anon cannot execute `create_room`; the six guest-capability RPCs (`join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `rotate_room_code`, `get_room_state`) are anon-executable · (e) grant listing captured
 
 Then wait for the next authorization.
