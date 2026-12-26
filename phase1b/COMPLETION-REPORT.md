@@ -49,3 +49,30 @@ Next.js 16 + TypeScript foundation; full EN/FR routing and catalogues; synthetic
 5. Ticketmaster letter: separate founder decision, still unsubmitted.
 
 **No Phase 2, provider integration, monetization, or public launch has begun or is authorized.**
+
+
+## Hosted verification — migration preflight (2026-12-26)
+
+**Project (founder-created, founder-stated):** Canada Central (ca-central-1), Project Reference ID `kqppimoybwxbvuzxrdkz`. **The old Oregon project must NOT be used** (founder instruction). No database changes have been made; this section is the preflight + plan that precedes any change.
+
+**Preflight results**
+- Project is live: `https://kqppimoybwxbvuzxrdkz.supabase.co/rest/v1/` answers `401 No API key found` — the expected key-gated response of a healthy, provisioned project. (Region is founder-stated; it is not publicly verifiable without a key.)
+- No credentials of any kind are held by Muse for this project. None were requested in chat.
+- SQL audit of the two deployment files (`supabase/schema.sql`, 586 lines; `supabase/functions.sql`, 243 lines): no local test-stub leakage (`app.*` settings appear only in test files); `auth.*` references are exactly the platform surface (`auth.uid` ×18, `auth.role` ×1, `auth.users` trigger target); role grants reference `anon`/`authenticated`/`service_role`, all native to Supabase; hardened `search_path = ''` throughout.
+- Watch items: (a) `create extension if not exists pgcrypto / pg_trgm` installs unqualified — pgcrypto is normally pre-installed on Supabase (no-op); if pg_trgm creation or the `gin_trgm_ops` indexes error in the SQL Editor, the fallback is enabling the extension via Dashboard → Database → Extensions, then re-running only the failed statements. (b) The 18 `CREATE TABLE` statements are not idempotent — correct for a fresh project; on any partial failure the run STOPS for diagnosis, never a blind re-run.
+
+**Exact execution plan (each step gated on the previous step's evidence)**
+0. Founder approves this plan and picks the access route (below). Nothing before this changes the database.
+1. Deploy `schema.sql` (single run, fresh project). Verify: 18 tables present, RLS enabled on all, helper functions present.
+2. Deploy `functions.sql`. Verify: 12 functions present, `on_auth_user_created` trigger attached to `auth.users`, EXECUTE grants match the design (anon cannot execute `create_room`).
+3. Hosted anon-surface checks (`scripts/staging-verify.sh` H1–H4) with the URL + anon key supplied only via secure environment configuration.
+4. Live auth round-trip: magic-link sign-in against staging; profile row auto-created with role `user`; browser and server agree on the user; sign-out clears both.
+5. Hosted room loop via RPCs: authenticated create → guest join → vote → organizer decide → rotation; state read back from the database.
+6. Google OAuth: only after the founder configures the provider (`docs/GOOGLE-OAUTH-SETUP.md`); if not configured, it stays BLOCKED and is reported as such.
+7. Evidence pack labelled HOSTED committed to both repositories; this report updated; gate re-submitted for Product Director review.
+
+**Access routes (founder chooses; credentials never transit chat or Git)**
+- **Route A — founder-run SQL (recommended):** the founder pastes the two files into the Supabase SQL Editor and runs them; Muse verifies everything verifiable from the anon surface and the app's behaviour.
+- **Route B — delegated run:** the founder provides a Supabase access token (or DB password) through the Secure Vault flow; Muse runs the deployment via psql/CLI and the token is revoked immediately after.
+
+**Out of scope for this plan:** the old Oregon project (untouched), Vercel deployment (not required for the three checks — they run against a local build pointed at staging), any public/production launch.
