@@ -100,7 +100,15 @@ Analysis discipline: the log-analysis pipeline reported counts, field names, and
 | Supabase identity re-check (exact ref) | **HTTP 403** — the project can no longer be resolved by the project-scoped token (same post-deletion pattern as run 1) |
 | Local run directory | `~/workspace/outtonight/staging-run-2-2026-12-27/` deleted in full; verified absent. No `/tmp` run artifacts existed. No browser state was created in this run (Phase B never started) |
 
-## Outstanding at report time
+## Closing verification (2026-12-27, ~02:45–02:47 EST)
 
-- Founder revocation of the two run credentials (Netlify credential; Supabase staging-2 token) through the provider dashboards, then Muse's HTTP 401 verification of each — **founder-dependent, not yet done**.
-- Contents of Netlify's retained logs for the Phase A window — **undetermined** (see the Phase A2 section of the main report).
+| Check | Before revocation | After founder revocation |
+|---|---|---|
+| Netlify credential → `GET /api/v1/user` | HTTP 200 (still active) | **HTTP 401** — revoked, verified |
+| Supabase staging-2 token → `GET /v1/projects/gplyrdszqdscerntetsr` | HTTP 404 "Resource has been removed" (token authenticating; project gone) | **HTTP 401** "Invalid access token" — revoked, verified |
+
+The operational record for staging run 2 is closed with these two verifications.
+
+## Still outstanding (unchanged)
+
+- Contents of Netlify's retained logs for the Phase A window — **undetermined** (see the Phase A2 section of the main report). The Phase A2 BLOCKED verdict, the NOT DEMONSTRATED authentication round-trip, and the open final QA gate are preserved.

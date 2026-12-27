@@ -83,7 +83,7 @@ Executed 2026-12-27 under the founder's teardown instruction (Plan v4 mandatory 
 
 - **Chat-pasted tokens (2):** founder-confirmed revoked in Supabase (2026-12-27). Never used or stored; not retested, per instruction.
 - **Mis-scoped vault tokens (2):** revoked by the founder; the first revocation was verified by Muse (stored credential returned HTTP 401).
-- **Run credentials (Netlify credential; Supabase staging-2 token):** **FOUNDER-DEPENDENT.** Revocation by the founder through the provider dashboards, followed by Muse's HTTP 401 verification of each, is outstanding at the time of this report. (The Supabase token's project is deleted, which ends its usefulness; formal revocation at the provider is still the required closing step.)
+- **Run credentials (Netlify credential; Supabase staging-2 token):** **REVOKED AND VERIFIED — closed 2026-12-27.** The founder revoked both credentials through the provider dashboards and confirmed completion; Muse then verified each independently: the Netlify credential returns **HTTP 401** on `GET /api/v1/user`, and the Supabase token returns **HTTP 401 "Invalid access token"**. (A check run shortly before revocation showed the Netlify credential still active at HTTP 200 and the Supabase token still authenticating against the deleted project's 404 response, so the 401 results are attributable to the revocations.) With this verification, the run's operational record is closed. The unresolved authentication QA items in Sections 7–8 and 11 are unaffected and remain open.
 
 ## 11. Residual uncertainty
 
