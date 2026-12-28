@@ -1,0 +1,108 @@
+# Staging Execution 4 — Evidence (2026-12-28)
+
+Cloudflare/OpenNext synthetic-canary staging proof, executed under the founder's
+Run 4 authorization of 2026-12-28. Architecture baseline: ADR v2.4.
+Application baseline: `main` @ `187ef289ce36c10ff11733b5f71d5ce00d909d57`.
+**Verdict: BLOCKED at Gate 1 (founder ruling). Phase B was not authorized and
+was not run. The live authentication round-trip remains NOT DEMONSTRATED.**
+
+## 1. Support inquiry (authorization §2)
+
+NOT SUBMITTED. The Cloudflare account (Free plan) offers support cases only for
+billing, account, and registrar topics; the dashboard states verbatim: "Free
+plans can only open cases for billing, account, or registrar topics." No paid
+upgrade was made (prohibited). The eight ADR v2.4 §11 questions remain
+unsubmitted and unanswered, recorded as unresolved — not as guarantees.
+
+## 2. Identity gates
+
+- Supabase: the first vault-entered token saw exactly one project — the
+  Canadian production project — and failed the gate. It was never used for any
+  call against that project. A second token saw exactly one project:
+  `outtonight-staging-4`, ref `qqgtlomydjeyhtwmtlip`, ca-central-1,
+  ACTIVE_HEALTHY. PASS.
+- Cloudflare: token valid and active; exactly one account visible,
+  `11d28c02f9887edd0b5f77db7873e73e` (the account verified in §1). The token
+  could list zone details (Zone Read present), exceeding the requested minimal
+  scope; its own policy list is not readable with the token (HTTP 403). The
+  founder explicitly accepted this token for the proof (option 2, 2026-12-28),
+  with the proof confined to `workers.dev` and no zone endpoints used.
+
+## 3. Database (staging-4)
+
+Frozen SQL extracted from the pinned commit; hashes re-verified
+(schema `a47d6d2a…`, functions `9bfc57b6…`); each file applied exactly once
+(HTTP 201). Verification battery matched the established baseline on every
+line: 18 tables, 18 with RLS; pgcrypto 1.3 / pg_trgm 1.6; 13 functions;
+12 SECURITY DEFINER; all 13 with pinned empty `search_path`; 42 ACL rows;
+`create_room` grantees exclude anon; exactly 1 trigger on `auth.users`.
+**PASS.**
+
+## 4. Scaffolding and deployment
+
+Branch `staging/cloudflare-opennext-proof`, commit
+`ef3020a70d07d92271f6993cefd77f384c4f77b3` (PR #5, open, unmerged):
+`@opennextjs/cloudflare` 1.21.2 and `wrangler` 4.177.0 exact pins,
+`open-next.config.ts`, `wrangler.jsonc`. No `src/` changes. The build emitted
+the documented experimental-Node-middleware warning and bundled `proxy.ts` as
+Node middleware. Worker `outtonight-staging-4` (id
+`31c7343f4fb64cd794c927ce5ffd0132`), deployed 2026-12-28T07:23:34Z,
+Version ID `c8843237-e8f6-4260-8f80-596ee9a10a11`, at
+`https://outtonight-staging-4.sabir-0899.workers.dev`.
+Supabase Auth configured for that origin (site URL + the two escaped callback
+allowlist patterns, read back; Google disabled; autoconfirm off). No
+service-role key used; no authentication email sent.
+
+## 5. Phase A (synthetic application behaviour) — PASS
+
+Probes executed 2026-12-28 ~07:24Z: `/en` 200; `/fr` 200; unauthenticated
+`POST /api/rooms` → 401 `{"error":"authentication_required"}`; no-code
+callback → 307 to `/en/account?auth_error=sign_in_failed`; synthetic-canary
+callback (`locale=fr`) → 307 to `/fr/account?auth_error=sign_in_failed` with
+the canary absent from the redirect; negative-control canary sent as an
+ordinary query parameter on `/en` → 200. Project isolation: the Canadian
+project ref appeared 0 times across both locales' HTML and all fetched JS
+chunks; the staging-4 ref appeared in the account page's client bundle.
+
+## 6. Configuration gates (ADR v2.4 §10)
+
+- Worker-level read-back via the GA Get Worker API: `redact_query_string=true`;
+  logs enabled with `invocation_logs=true` and `persist=true`; traces disabled;
+  issues disabled; `logpush=false`; `tail_consumers` empty; Worker tags empty.
+- Gate 4 Preview component: the Beta List Previews API returned zero Previews
+  (complete single page, `total_count` 0). Nothing uninspectable exists.
+- **Gate 1 — BLOCKED (founder ruling, 2026-12-28).** The Beta
+  observability-config APIs do not expose the Workers Logs or Workers Traces
+  datasets: the configurable-dataset list contains only `agents`, and every
+  Workers dataset identifier returns "Unknown dataset", so no effective-config
+  read-back for those datasets can be produced. The account-level
+  observability config is empty (`datasets: []`): no account-level defaults or
+  overrides exist. Under ADR v2.4's rule (incomplete API read-back = BLOCKED,
+  no manual fallback), the founder elected to declare Gate 1 BLOCKED and stop
+  the run rather than proceed to the canary inspection on Worker-level evidence
+  alone.
+- Gate 2 (real-time surfaces) and the founder-operated canary inspection:
+  NOT RUN. No canary value, request record, callback URL, or query value
+  appears in this evidence; canaries existed only in the local run directory
+  and the founder's chat, and were destroyed with the run directory.
+
+## 7. Teardown
+
+- Cloudflare Worker deleted (DELETE 200; subsequent GET → 404 "This Worker
+  does not exist on your account"; the workers.dev URL returns 404).
+- Supabase `outtonight-staging-4` deleted under an exact-ref identity guard
+  (DELETE 200, internal id 77587165; post-delete identity re-check → 403).
+- Local run directory, canary files, build artifacts, and `.env.local` deleted.
+- Residual retention: Worker deletion is not represented as immediate deletion
+  of any retained Cloudflare observability data; purge timelines are among the
+  unanswered §11 questions.
+- Credential revocation: pending founder action at the time of writing;
+  verification results are appended to the raw companion when complete.
+- Untouched, as required: the Canadian project, the Oregon project, Netlify,
+  and all other resources.
+
+## 8. Final QA gate status (unchanged)
+
+Hosted Canadian-project verification: demonstrated December 2026, formal
+closure pending founder/Product Director review. Live authentication
+round-trip: NOT DEMONSTRATED. Google OAuth: NOT DEMONSTRATED.
