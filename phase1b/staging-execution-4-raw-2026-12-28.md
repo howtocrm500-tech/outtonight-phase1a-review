@@ -81,5 +81,9 @@ request records, callback URLs, or query values are recorded here.
 - Supabase pre-delete identity GET: 200 (ref/name/region matched);
   DELETE: HTTP 200, internal id 77587165; post-delete GET: HTTP 403
 - Local run directory and canary files: deleted
-- Credential revocation: pending founder action at time of writing
-  (verification to be appended)
+- Credential revocation: founder-reported done 2026-12-28; Muse verified
+  the same day — Cloudflare token verify HTTP 401 "Invalid API Token";
+  Supabase project list HTTP 401 "Invalid access token". Pre-revocation both
+  credentials authenticated (Cloudflare verify 200/active; Supabase list 200),
+  so the 401s are attributable to the revocations. Run 4 operational record
+  CLOSED.

@@ -96,8 +96,11 @@ chunks; the staging-4 ref appeared in the account page's client bundle.
 - Residual retention: Worker deletion is not represented as immediate deletion
   of any retained Cloudflare observability data; purge timelines are among the
   unanswered §11 questions.
-- Credential revocation: pending founder action at the time of writing;
-  verification results are appended to the raw companion when complete.
+- Credential revocation: founder-reported done 2026-12-28 and verified by
+  Muse the same day — both credentials return HTTP 401 (Cloudflare "Invalid
+  API Token"; Supabase "Invalid access token"); pre-revocation both
+  authenticated, so the 401s are attributable to the revocations. Run 4
+  operational record CLOSED.
 - Untouched, as required: the Canadian project, the Oregon project, Netlify,
   and all other resources.
 
