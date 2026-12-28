@@ -109,3 +109,38 @@ chunks; the staging-4 ref appeared in the account page's client bundle.
 Hosted Canadian-project verification: demonstrated December 2026, formal
 closure pending founder/Product Director review. Live authentication
 round-trip: NOT DEMONSTRATED. Google OAuth: NOT DEMONSTRATED.
+
+## 9. Reconciliation addendum (2026-12-28, founder-accepted)
+
+An independent reconciliation review was performed and accepted by the
+founder. The corrected narrative of record for Run 4 is:
+
+Run 4 was executed under the founder's 2026-12-28 authorization with two
+recorded deviations. (a) The §2 support inquiry hit its written STOP
+condition — the Free plan offers no technical support channel — and, although
+the stop was reported and no upgrade or charge occurred, execution continued
+without a new founder decision addressing the stop; the eight §11 questions
+remain unsubmitted and unanswered. (b) Synthetic canary callback and
+negative-control traffic was sent during Phase A before the Gate 1
+effective-configuration retrieval was attempted; that retrieval then proved
+impossible because the Beta observability-config APIs expose no Workers Logs
+or Traces datasets ("Unknown dataset"; account config empty). Gate 2 log
+inspection was never performed, and Run 4 provides no redaction-safety
+conclusion: whether the synthetic canaries were retained in any Cloudflare
+log record is unknown. Database deployment and Phase A application behaviour
+passed in full, and the Worker-level configuration read-back showed
+redact_query_string=true with logs persisted and traces/issues disabled —
+configuration evidence only, not log evidence. Gate 1 was declared BLOCKED by
+founder ruling. Phase B was not authorized and not run; the live
+authentication round-trip remains NOT DEMONSTRATED. The Canadian production
+project was not verified by Run 4; its verification rests on the independent
+hosted-deployment evidence of 2026-12-26 (docs/evidence/
+hosted-schema-deployment-2026-12-26.md and
+hosted-functions-deployment-2026-12-26.md).
+
+Accountability closure: the first rejected Supabase token (which could see
+the Canadian project; its revocation was previously undemonstrated because
+replacing the Secure Vault entry did not revoke the provider-issued token)
+was confirmed revoked by the founder on 2026-12-28. All Run 4 accountability
+items are now closed. The three Run 4 PRs (#5, #6, and review-repository #4)
+remain open and unmerged.

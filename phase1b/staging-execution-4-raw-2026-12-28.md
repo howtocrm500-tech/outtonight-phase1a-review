@@ -87,3 +87,7 @@ request records, callback URLs, or query values are recorded here.
   credentials authenticated (Cloudflare verify 200/active; Supabase list 200),
   so the 401s are attributable to the revocations. Run 4 operational record
   CLOSED.
+- Reconciliation addendum published 2026-12-28 after founder acceptance;
+  first rejected Supabase token confirmed revoked by the founder the same
+  day (founder-reported; the token value was never available to Muse).
+  All accountability items closed.
