@@ -17,7 +17,7 @@
 |---|---|
 | 1. Foundation | Next.js 16.5 + TypeScript + Tailwind in the private repo; production build green (all routes compile) |
 | 2. Bilingual routing | next-intl with `/en` + `/fr` route trees, full message catalogues, locale switcher, FR dates via `fr-CA` + America/Toronto; Next 16 `proxy.ts` convention used (middleware is deprecated in 16) |
-| 3. Supabase staging DB | Schema Rev. 2.1 finalized as `supabase/schema.sql`. **Not deployed** — no Supabase project exists yet (founder Step-0 item). The schema was instead deployed and **runtime-tested on a local PostgreSQL 16** (see evidence) |
+| 3. Supabase staging DB | Schema Rev. 2.1 finalized as `supabase/schema.sql`. **Not deployed** — no Supabase project existed at build time (founder Step-0 item). *Update 2026-12-26: the founder has since created the project (Canada Central, ref `kqppimoybwxbvuzxrdkz`) and selected Route A; the SQL has NOT yet been executed, so the schema remains undeployed.* The schema was instead deployed and **runtime-tested on a local PostgreSQL 16** (see evidence) |
 | 4. Room functions + DB security | `supabase/functions.sql`: `create_room` (atomic), `join_room`, `add_room_option`, `cast_vote`, `pick_winner`, `get_room_state` — all security-definer, dual identity model (account = auth.uid(), guest = token) |
 | 5. Authentication | Supabase Auth magic-link UI + client wired, **env-gated**: with no staging project connected, the account page states that honestly in both languages instead of pretending to work |
 | 6. Fixture pipeline | 14 invented fixture records → normalize → reviewed category mapping → dedupe → expiry. Ingestion output: **seen 14, duplicates dropped 1, published 12, expired 1, priced 6, unpriced 7, review queue 1** |
@@ -45,14 +45,14 @@ EN + FR home render with the bilingual demo banner · room API loop (create → 
 **I6 (no live provider contact):** the pipeline and app contain no provider client, endpoint, or key; the only occurrence of the word "Ticketmaster" in the application source is a comment recording that the Phase 1A samples were **not** used. No network calls to any provider were made during Phase 1B.
 
 ## Honest limitations / what is NOT done
-- **Supabase staging is not connected**: the founder's Step-0 accounts (Supabase project, Vercel project) do not exist yet, so the schema/functions are validated on local PostgreSQL 16 with auth stubs, not on Supabase itself, and there is **no hosted staging URL**. Connecting takes minutes once the founder creates the (free) projects and the env vars are set; the app is env-gated for exactly that.
+- **Supabase staging is not connected**: at build time the founder's Step-0 accounts did not exist, so the schema/functions are validated on local PostgreSQL 16 with auth stubs, not on Supabase itself, and there is **no hosted staging URL**. *Update 2026-12-26: the Supabase project now exists (Canada Central, ref `kqppimoybwxbvuzxrdkz`, founder-created); the frozen SQL has not yet been executed (Route A, founder-run — see `docs/DEPLOYMENT-MANIFEST.md` and `docs/FOUNDER-DEPLOYMENT-GUIDE.md`). A Vercel project is **not authorized and not required** for this stage.*
 - **Auth is wired, not live** (same reason). Account-based room participation in the staging build uses the guest/token model; account rooms activate with Supabase.
 - Rooms in the staging build persist to a JSON file store on one server instance — a QA harness, not the production path (which is the tested SQL above).
 - J2 (affiliate), J4 (advanced profile), J5 (curated admin) remain deferred to their milestones, per the test plan. The bilingual privacy notice remains a pre-launch gate, not yet drafted as a page.
 
 ## Founder actions to unlock hosted staging (free, ~5 minutes, when ready)
-1. Create a Supabase project (free tier) → run `supabase/schema.sql` then `supabase/functions.sql` → provide the project URL + anon key as env vars (never in chat-shared repos; Vercel env or local `.env.local`).
-2. Create a Vercel project (free/Hobby) linked to the private repo for staging previews.
+1. ~~Create a Supabase project~~ **Done by the founder 2026-12-26** (Canada Central, ref `kqppimoybwxbvuzxrdkz`) → the founder runs the frozen `supabase/schema.sql` then `supabase/functions.sql` personally (Route A — see `docs/FOUNDER-DEPLOYMENT-GUIDE.md`) → provide the project URL + anon key as env vars via secure configuration (never in chat or Git).
+2. Vercel: **not authorized and not required for this stage** (a staging deployment may be considered under a later, separate authorization).
 3. Decide separately on the Ticketmaster clarification letter (still unsubmitted; not part of this approval).
 
 **Phase 1B stops here, at the completion gate, for Product Director QA and further founder authorization.** No provider integration, monetization, or public launch is authorized or has begun.
@@ -95,8 +95,8 @@ The Product Director accepted Phase 1B as a local implementation milestone but d
 
 ## Outstanding founder actions (exact)
 1. Create the free **Supabase** project.
-2. Create the free **Vercel/Hobby** staging project linked to the private repo.
-3. Configure `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` via secure environment settings (Vercel env / local `.env.local`) — never in chat or Git.
+2. ~~Create the free Vercel/Hobby staging project~~ — **not authorized and not required for this stage** (removed 2026-12-26).
+3. Configure `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` via secure environment settings (local `.env.local`) — never in chat or Git.
 4. Configure **Google OAuth** credentials in the Supabase dashboard when ready (`docs/GOOGLE-OAUTH-SETUP.md`).
 
 After setup: deploy the hardened schema + functions to Supabase staging, connect the app, and run the hosted battery (RLS/security, auth/profile, EN/FR smoke, timezone boundaries) before the completion gate can pass. Local PostgreSQL results are labelled local and are **not** Supabase results.
@@ -110,7 +110,7 @@ After setup: deploy the hardened schema + functions to Supabase staging, connect
 
 ## Corrections made
 
-**Auth clients unified (S1).** The browser client now uses `createBrowserClient` from `@supabase/ssr` (cookie-based session — the same session the server client reads). `src/proxy.ts` now runs next-intl routing **and** Supabase session refresh (`auth.getUser()` with cookie write-back onto the intl response) in one handler. Sign-out uses the browser client, which clears the shared cookies, so the server immediately stops recognizing the session. A unit test proves the browser client is constructed via `createBrowserClient` with the project URL + anon key (mocked); the same-user-after-callback property is additionally covered by the callback tests below. **Live magic-link/OAuth round-trips remain hosted verification (BLOCKED — no Supabase project).**
+**Auth clients unified (S1).** The browser client now uses `createBrowserClient` from `@supabase/ssr` (cookie-based session — the same session the server client reads). `src/proxy.ts` now runs next-intl routing **and** Supabase session refresh (`auth.getUser()` with cookie write-back onto the intl response) in one handler. Sign-out uses the browser client, which clears the shared cookies, so the server immediately stops recognizing the session. A unit test proves the browser client is constructed via `createBrowserClient` with the project URL + anon key (mocked); the same-user-after-callback property is additionally covered by the callback tests below. **Live magic-link/OAuth round-trips remain hosted verification (BLOCKED — not yet demonstrated; the staging project has since been created, SQL execution pending).**
 
 **OAuth callback routing (S2).** `/auth/*` bypasses next-intl in the proxy (a locale redirect there previously would have sent the callback to a nonexistent `/en/auth/callback`). The callback handler preserves locale: explicit `?locale=` (the account page now appends the current locale to both OAuth and magic-link redirect URLs) → `NEXT_LOCALE` cookie → `en`. Verified by unit tests (EN default, FR param, FR cookie, invalid param ignored) **and** live HTTP smoke tests against the production build: all three callback variants returned `307 → /{en|fr}/account`; `/` still locale-redirects to `/en`.
 
