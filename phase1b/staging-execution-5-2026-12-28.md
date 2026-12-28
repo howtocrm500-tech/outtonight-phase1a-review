@@ -146,3 +146,15 @@ Supabase environment values (its designed unconfigured path).
   unanswered.
 - Final QA gate: OPEN. Live authentication round-trip and Google OAuth
   remain NOT DEMONSTRATED.
+
+## 8. Closing verification — credential revocation (2026-12-28)
+
+The founder revoked the Run 5 Cloudflare API token in the Cloudflare
+dashboard and confirmed the revocation. Muse then performed a single
+token verification request using the stored Secure Vault credential
+(value never exposed): **HTTP 401, "Invalid API Token."** Before the
+revocation the same credential verified HTTP 200 / active, so the 401 is
+attributable to the revocation. The unresolved credential item in §6 is
+therefore closed, and Run 5 teardown is complete: Worker deleted and
+absence verified, token revoked and 401-verified, local cleanup done.
+No other provider operation was performed for this verification.

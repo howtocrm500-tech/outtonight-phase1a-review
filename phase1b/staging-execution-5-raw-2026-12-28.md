@@ -49,3 +49,8 @@ log record.
   appended after Muse confirms HTTP 401.
 - Local cleanup: run directory, `.open-next`, `.wrangler` removed. No
   canary material ever existed. No provider-side purge attempted.
+- Closing verification (2026-12-28): founder revoked the Run 5 token in
+  the Cloudflare dashboard; Muse's single verify request with the
+  stored credential returned HTTP 401 "Invalid API Token" (pre-revocation
+  it verified 200/active). Revocation item CLOSED; Run 5 teardown
+  complete.
