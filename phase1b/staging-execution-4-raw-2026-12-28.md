@@ -90,4 +90,7 @@ request records, callback URLs, or query values are recorded here.
 - Reconciliation addendum published 2026-12-28 after founder acceptance;
   first rejected Supabase token confirmed revoked by the founder the same
   day (founder-reported; the token value was never available to Muse).
-  All accountability items closed.
+  That credential-accountability item is closed. The eight §11 support
+  questions remain unsubmitted and unanswered, and whether Cloudflare
+  retained the synthetic canary remains UNKNOWN; those uncertainties remain
+  unresolved.

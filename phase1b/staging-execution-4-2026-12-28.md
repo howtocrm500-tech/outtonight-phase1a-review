@@ -75,16 +75,21 @@ chunks; the staging-4 ref appeared in the account page's client bundle.
   observability-config APIs do not expose the Workers Logs or Workers Traces
   datasets: the configurable-dataset list contains only `agents`, and every
   Workers dataset identifier returns "Unknown dataset", so no effective-config
-  read-back for those datasets can be produced. The account-level
-  observability config is empty (`datasets: []`): no account-level defaults or
-  overrides exist. Under ADR v2.4's rule (incomplete API read-back = BLOCKED,
+  read-back for those datasets can be produced. The account-level endpoint
+  returned `datasets: []`; however, because the API does not expose the
+  Workers Logs or Workers Traces datasets, that empty response does not
+  establish that no account-level defaults or overrides exist outside the
+  API's exposed coverage. Under ADR v2.4's rule (incomplete API read-back = BLOCKED,
   no manual fallback), the founder elected to declare Gate 1 BLOCKED and stop
   the run rather than proceed to the canary inspection on Worker-level evidence
   alone.
 - Gate 2 (real-time surfaces) and the founder-operated canary inspection:
-  NOT RUN. No canary value, request record, callback URL, or query value
-  appears in this evidence; canaries existed only in the local run directory
-  and the founder's chat, and were destroyed with the run directory.
+  NOT RUN. No canary value, request record, callback URL, or query value is
+  included in this evidence document. Synthetic canary material was used
+  during Phase A; the local files containing canary material were deleted
+  with the local run directory. That local deletion does not establish
+  deletion of any conversation content or of any provider-retained records:
+  whether Cloudflare retained the synthetic canary remains UNKNOWN.
 
 ## 7. Teardown
 
@@ -124,7 +129,9 @@ remain unsubmitted and unanswered. (b) Synthetic canary callback and
 negative-control traffic was sent during Phase A before the Gate 1
 effective-configuration retrieval was attempted; that retrieval then proved
 impossible because the Beta observability-config APIs expose no Workers Logs
-or Traces datasets ("Unknown dataset"; account config empty). Gate 2 log
+or Traces datasets ("Unknown dataset"; the account-level endpoint returned
+`datasets: []`, but the coverage gap prevents any conclusion about unexposed
+Workers Logs/Traces settings). Gate 2 log
 inspection was never performed, and Run 4 provides no redaction-safety
 conclusion: whether the synthetic canaries were retained in any Cloudflare
 log record is unknown. Database deployment and Phase A application behaviour
@@ -141,6 +148,9 @@ hosted-functions-deployment-2026-12-26.md).
 Accountability closure: the first rejected Supabase token (which could see
 the Canadian project; its revocation was previously undemonstrated because
 replacing the Secure Vault entry did not revoke the provider-issued token)
-was confirmed revoked by the founder on 2026-12-28. All Run 4 accountability
-items are now closed. The three Run 4 PRs (#5, #6, and review-repository #4)
-remain open and unmerged.
+was confirmed revoked by the founder on 2026-12-28; that
+credential-accountability item is CLOSED. The eight §11 support questions
+remain unsubmitted and unanswered, and whether Cloudflare retained the
+synthetic canary remains UNKNOWN; those support and retention uncertainties
+remain unresolved and are not closed by credential revocation. The three
+Run 4 PRs (#5, #6, and review-repository #4) remain open and unmerged.
